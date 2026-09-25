@@ -19,66 +19,6 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-// Synchronization Chain
-module synchronize(
-    input clk, 
-    input pcs, 
-    input rst,             
-    output rising_e_enable, 
-    output falling_e_enable
-); 
-    wire sc_1, sc_2, sc_3, sc_4, sc_5, sc_6;
-   
-    RisingEdge_DFlipFlop_Sync #(0) ff1 (.clk(clk), .D(pcs),  .enable(1'b1), .rst(rst), .Q(sc_1));
-    RisingEdge_DFlipFlop_Sync #(0) ff3 (.clk(clk), .D(sc_1), .enable(1'b1), .rst(rst), .Q(sc_3));
-    RisingEdge_DFlipFlop_Sync #(0) ff5 (.clk(clk), .D(sc_3), .enable(1'b1), .rst(rst), .Q(sc_5));
-    NegativeEdge_DFlipFlop_Sync #(0) ff2 (.clk(clk), .D(pcs),  .enable(1'b1), .rst(rst), .Q(sc_2));
-    NegativeEdge_DFlipFlop_Sync #(0) ff4 (.clk(clk), .D(sc_2), .enable(1'b1), .rst(rst), .Q(sc_4));
-    NegativeEdge_DFlipFlop_Sync #(0) ff6 (.clk(clk), .D(sc_4), .enable(1'b1), .rst(rst), .Q(sc_6));
-    
-    assign rising_e_enable  = ~sc_5 & sc_3; 
-    assign falling_e_enable = ~sc_6 & sc_4; 
-endmodule
-
-
-// CNTR_R (Counter on Rising Edge)
-module cntr_r #(
-    parameter MAX_BITS = 31
-)(
-    input clk,
-    input rst,                
-    output reg [MAX_BITS:0] Q
-);
-    always @(posedge clk or posedge rst) begin
-        if (rst) begin
-            Q <= {(MAX_BITS+1){1'b0}}; 
-        end else begin
-            Q <= Q + 1;    
-        end
-    end 
-endmodule
-
-
-// CNTR_F (Counter/Register on Falling Edge) 
-module cntr_f #(
-    parameter MAX_BITS = 31
-)(
-    input clk,
-    input rst,               
-    input wire [MAX_BITS:0] D,
-    output reg [MAX_BITS:0] Q
-);
-    always @(negedge clk or posedge rst) begin
-        if (rst) begin
-            Q <= {(MAX_BITS+1){1'b0}}; 
-        end else begin
-            Q <= D;
-        end
-    end 
-endmodule
-
-
-
 // In this module, we assume that Pulse Extender is connected externally
 module tsu #(
     parameter MAX_BITS = 31
@@ -86,8 +26,8 @@ module tsu #(
     input clk, 
     input pcs, 
     input rst,
-    output reg [MAX_BITS:0] rising_edge, 
-    output reg [MAX_BITS:0] falling_edge
+    output wire [MAX_BITS:0] rising_edge, 
+    output wire [MAX_BITS:0] falling_edge
 );
     
     wire [MAX_BITS:0] cntr_r_to_f;

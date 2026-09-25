@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tsu_tb_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="tsu_tb" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0fs"></ZoomStartTime>
+      <ZoomEndTime time="100000fs"></ZoomEndTime>
+      <Cursor1Time time="45880fs"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="307"></NameColumnWidth>
+      <ValueColumnWidth column_width="149"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="10" />
+   <wvobject fp_name="/tsu_tb/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tsu_tb/pcs" type="logic">
+      <obj_property name="ElementShortName">pcs</obj_property>
+      <obj_property name="ObjectShortName">pcs</obj_property>
+   </wvobject>
+   <wvobject fp_name="group13" type="group">
+      <obj_property name="label">sync chain</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject fp_name="group16" type="group">
+         <obj_property name="label">rising</obj_property>
+         <obj_property name="DisplayName">label</obj_property>
+         <obj_property name="isExpanded"></obj_property>
+         <wvobject fp_name="/tsu_tb/dut/sync/sc_1" type="logic">
+            <obj_property name="ElementShortName">sc_1</obj_property>
+            <obj_property name="ObjectShortName">sc_1</obj_property>
+         </wvobject>
+         <wvobject fp_name="/tsu_tb/dut/sync/sc_3" type="logic">
+            <obj_property name="ElementShortName">sc_3</obj_property>
+            <obj_property name="ObjectShortName">sc_3</obj_property>
+         </wvobject>
+         <wvobject fp_name="/tsu_tb/dut/sync/sc_5" type="logic">
+            <obj_property name="ElementShortName">sc_5</obj_property>
+            <obj_property name="ObjectShortName">sc_5</obj_property>
+         </wvobject>
+      </wvobject>
+      <wvobject fp_name="group17" type="group">
+         <obj_property name="label">falling</obj_property>
+         <obj_property name="DisplayName">label</obj_property>
+         <obj_property name="isExpanded"></obj_property>
+         <wvobject fp_name="/tsu_tb/dut/sync/sc_2" type="logic">
+            <obj_property name="ElementShortName">sc_2</obj_property>
+            <obj_property name="ObjectShortName">sc_2</obj_property>
+         </wvobject>
+         <wvobject fp_name="/tsu_tb/dut/sync/sc_4" type="logic">
+            <obj_property name="ElementShortName">sc_4</obj_property>
+            <obj_property name="ObjectShortName">sc_4</obj_property>
+         </wvobject>
+         <wvobject fp_name="/tsu_tb/dut/sync/sc_6" type="logic">
+            <obj_property name="ElementShortName">sc_6</obj_property>
+            <obj_property name="ObjectShortName">sc_6</obj_property>
+         </wvobject>
+      </wvobject>
+      <wvobject fp_name="/tsu_tb/dut/sync/rising_e_enable" type="logic">
+         <obj_property name="ElementShortName">rising_e_enable</obj_property>
+         <obj_property name="ObjectShortName">rising_e_enable</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tsu_tb/dut/sync/falling_e_enable" type="logic">
+         <obj_property name="ElementShortName">falling_e_enable</obj_property>
+         <obj_property name="ObjectShortName">falling_e_enable</obj_property>
+      </wvobject>
+   </wvobject>
+   <wvobject fp_name="/tsu_tb/rst" type="logic">
+      <obj_property name="ElementShortName">rst</obj_property>
+      <obj_property name="ObjectShortName">rst</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tsu_tb/dut/cntrr/Q" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">Q[31:0]</obj_property>
+      <obj_property name="ObjectShortName">Q[31:0]</obj_property>
+      <obj_property name="label">cntr_rq</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tsu_tb/dut/cntrf/Q" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">Q[31:0]</obj_property>
+      <obj_property name="ObjectShortName">Q[31:0]</obj_property>
+      <obj_property name="label">cntr_fq</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tsu_tb/dut/dregF1/Q" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">Q[31:0]</obj_property>
+      <obj_property name="ObjectShortName">Q[31:0]</obj_property>
+      <obj_property name="label">dreg_f1q</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tsu_tb/rising_edge" type="array">
+      <obj_property name="ElementShortName">rising_edge[31:0]</obj_property>
+      <obj_property name="ObjectShortName">rising_edge[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tsu_tb/falling_edge" type="array">
+      <obj_property name="ElementShortName">falling_edge[31:0]</obj_property>
+      <obj_property name="ObjectShortName">falling_edge[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tsu_tb/MAX_BITS" type="array">
+      <obj_property name="ElementShortName">MAX_BITS[31:0]</obj_property>
+      <obj_property name="ObjectShortName">MAX_BITS[31:0]</obj_property>
+   </wvobject>
+</wave_config>
