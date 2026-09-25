@@ -19,25 +19,6 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-module RisingEdge_DFlipFlop #(
-    parameter MAX_BITS = 31
-) (
-    input wire clk,
-    input wire [MAX_BITS:0] D,
-    input wire enable, 
-    input wire rst,          
-    output reg [MAX_BITS:0] Q
-);
-    always @(posedge clk or posedge rst) begin
-        if (rst) begin
-            Q <= {(MAX_BITS+1){1'b0}}; 
-        end else if (enable) begin
-            Q <= D;
-        end
-    end
-endmodule
-
-
 // Synchronization Chain
 module synchronize(
     input clk, 
@@ -48,12 +29,12 @@ module synchronize(
 ); 
     wire sc_1, sc_2, sc_3, sc_4, sc_5, sc_6;
    
-    RisingEdge_DFlipFlop #(0) ff1 (.clk(clk), .D(pcs),  .enable(1'b1), .rst(rst), .Q(sc_1));
-    RisingEdge_DFlipFlop #(0) ff2 (.clk(clk), .D(pcs),  .enable(1'b1), .rst(rst), .Q(sc_2));
-    RisingEdge_DFlipFlop #(0) ff3 (.clk(clk), .D(sc_1), .enable(1'b1), .rst(rst), .Q(sc_3));
-    RisingEdge_DFlipFlop #(0) ff4 (.clk(clk), .D(sc_2), .enable(1'b1), .rst(rst), .Q(sc_4));
-    RisingEdge_DFlipFlop #(0) ff5 (.clk(clk), .D(sc_3), .enable(1'b1), .rst(rst), .Q(sc_5));
-    RisingEdge_DFlipFlop #(0) ff6 (.clk(clk), .D(sc_4), .enable(1'b1), .rst(rst), .Q(sc_6));
+    RisingEdge_DFlipFlop_Sync #(0) ff1 (.clk(clk), .D(pcs),  .enable(1'b1), .rst(rst), .Q(sc_1));
+    RisingEdge_DFlipFlop_Sync #(0) ff3 (.clk(clk), .D(sc_1), .enable(1'b1), .rst(rst), .Q(sc_3));
+    RisingEdge_DFlipFlop_Sync #(0) ff5 (.clk(clk), .D(sc_3), .enable(1'b1), .rst(rst), .Q(sc_5));
+    NegativeEdge_DFlipFlop_Sync #(0) ff2 (.clk(clk), .D(pcs),  .enable(1'b1), .rst(rst), .Q(sc_2));
+    NegativeEdge_DFlipFlop_Sync #(0) ff4 (.clk(clk), .D(sc_2), .enable(1'b1), .rst(rst), .Q(sc_4));
+    NegativeEdge_DFlipFlop_Sync #(0) ff6 (.clk(clk), .D(sc_4), .enable(1'b1), .rst(rst), .Q(sc_6));
     
     assign rising_e_enable  = ~sc_5 & sc_3; 
     assign falling_e_enable = ~sc_6 & sc_4; 
@@ -136,7 +117,7 @@ module tsu #(
         .Q(cntr_f_to_ff)
     );
     
-    RisingEdge_DFlipFlop #(MAX_BITS) dregR (
+    RisingEdge_DFlipFlop_Sync #(MAX_BITS) dregR (
         .clk(clk), 
         .D(cntr_r_to_f),  
         .enable(rising_e_enable), 
@@ -144,7 +125,7 @@ module tsu #(
         .Q(rising_edge)
     );
     
-    RisingEdge_DFlipFlop #(MAX_BITS) dregF1 (
+    NegativeEdge_DFlipFlop_Sync #(MAX_BITS) dregF1 (
         .clk(clk), 
         .D(cntr_f_to_ff),  
         .enable(falling_e_enable), 
@@ -152,7 +133,7 @@ module tsu #(
         .Q(dreg_f1_to_f2)
     );
     
-    RisingEdge_DFlipFlop #(MAX_BITS) dregF2 (
+    RisingEdge_DFlipFlop_Sync #(MAX_BITS) dregF2 (
         .clk(clk), 
         .D(dreg_f1_to_f2),  
         .enable(1'b1), 
@@ -160,5 +141,4 @@ module tsu #(
         .Q(falling_edge)
     );
     
-     
 endmodule
