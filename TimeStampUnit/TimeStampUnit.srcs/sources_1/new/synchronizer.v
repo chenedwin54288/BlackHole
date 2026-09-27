@@ -22,7 +22,7 @@
 // Synchronization Chain
 module synchronize(
     input clk, 
-    input pcs, 
+    input pcs_ext, 
     input rst,             
     output rising_e_enable, 
     output falling_e_enable

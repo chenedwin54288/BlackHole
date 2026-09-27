@@ -68,7 +68,9 @@ module tsu_tb;
 
         // Wait
         #30;
-
+              
+        
+        // ---------------------------------------------------------------------------------------
         // Rising edge of pcs, assume it is 10ns
         pcs = 1;
         #5;
@@ -88,11 +90,8 @@ module tsu_tb;
         
         #2
         
-        // FIXME: Rising edge sampling?
-        // FIXME: What happens when clock counter pverflows
-        
-        
-        
+        // dont do anything for a while
+        #30;
         
         // End simulation
         $finish;

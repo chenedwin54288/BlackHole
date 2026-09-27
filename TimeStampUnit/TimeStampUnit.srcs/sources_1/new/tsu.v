@@ -35,10 +35,18 @@ module tsu #(
     wire rising_e_enable;
     wire falling_e_enable;
     wire [MAX_BITS:0] dreg_f1_to_f2;
+    wire pcs_extended;
+    
+    pcs_extender #(3) pcsext(
+        .clk(clk),
+        .rst(rst),
+        .pulse_in(pcs),        
+        .pulse_out(pcs_extended)
+    );
     
     synchronize sync ( 
         .clk(clk), 
-        .pcs(pcs), 
+        .pcs_ext(pcs_extended), 
         .rst(rst),             
         .rising_e_enable(rising_e_enable), 
         .falling_e_enable(falling_e_enable)
