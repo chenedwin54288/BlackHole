@@ -52,11 +52,12 @@ module transmitter(
             
             TX_STATE_DATA: begin  // Transmit data bits
                 if (clken) begin
-                    Tx <= data[bit_pos];
                     bit_pos <= bit_pos + 3'h1;
-                    if (bit_pos == 3'h7)  // Check if all bits are transmitted
+                    Tx <= data[bit_pos];
+                    if (bit_pos == 3'h7) begin  // Check if all bits are transmitted
                         state <= TX_STATE_STOP;
-                end
+                    end
+                end 
             end
             
             TX_STATE_STOP: begin  // Transmit stop bit (logic high) and return to idle

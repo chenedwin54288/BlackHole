@@ -64,11 +64,12 @@ module receiver (
                 
                 
                 RX_STATE_STOP: begin  // Handle stop bit
-                    if (sample == 15 || (sample >= 8 && !Rx)) begin  // Verify stop bit condition
+                    if (Rx && sample == 15) begin  // Verify stop bit condition
                         state <= RX_STATE_START;  // Reset to start for new transmission
                         data <= scratch;  // Transfer received data
                         ready <= 1'b1;  // Indicate that data is ready
-                        sample <= 0;  // Reset sample counter
+                        sample <= 0;  
+                        bit_pos <= 0;
                     end else
                         sample <= sample + 1'b1;  // Continue sampling stop bit
                 end
