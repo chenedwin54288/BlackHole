@@ -1,27 +1,7 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/09/27 18:43:16
-// Design Name: 
-// Module Name: pcs_tb_extender
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
 
 module pcs_tb_extender;
-    parameter STRETCH = 1;
+    parameter STRETCH = 3;
 
     reg clk;
     reg pcs;
@@ -39,48 +19,92 @@ module pcs_tb_extender;
         .pulse_out(pcs_extended)
     );
 
-
-    // Generate clock
-    // Period = 8 ns
-    // Frequency = 125 MHz
+    // Clock Generation (Period = 8 ns, Frequency = 125 MHz)
     initial begin
         clk = 0;
-
         forever begin
             #4 clk = ~clk;
         end
     end
 
-    // Generate test inputs
+    // Test sequence execution
     initial begin
-
-        // Initial values
+        // ---------------------------------------------------------------------
+        // 1. Initial Reset Phase
+        // ---------------------------------------------------------------------
         rst = 1;
         pcs = 0;
-
-        // Wait 16 ns
         #16;
-
-        // Release reset
         rst = 0;
+        #32;
 
-        // Wait
-        #30;
-              
+        // ---------------------------------------------------------------------
+        // 2. Standard Pulse Stretch Test
+        // ---------------------------------------------------------------------
+        $display("[%0t ns] Test 1: Single Pulse Test", $time);
+        @(posedge clk);
+        pcs <= 1;
+        @(posedge clk);
+        pcs <= 0;
         
-        // ---------------------------------------------------------------------------------------
-        // Rising edge of pcs, assume it is 1ns, on the clk rising edge
-        pcs = 1;
-        #1;
-        pcs = 0;
-        #9
-        
-        #2
-        
-        // dont do anything for a while
-        #30;
+        // Wait until module returns to IDLE
+        wait(pcs_extended == 0);
+        #24;
 
-        // Rising edge of pcs, assume it is 1ns, clk rising edge < falling_edge
+        // ---------------------------------------------------------------------
+        // 3. Re-triggering Test Case (Pulse arrives while ENF 0f STRETCHING)
+        // ---------------------------------------------------------------------
+        $display("[%0t ns] Test 2: Re-triggering Test (Pulse during STRETCHING)", $time);
+        
+        // Initial trigger pulse
+        @(posedge clk);
+        pcs <= 1;
+        @(posedge clk);
+        pcs <= 0;
+        
+        // Wait 2 clock cycles (module is in STRETCHING state mid-way)
+        repeat (2) @(posedge clk);
+        
+        // Re-trigger with a second pulse during active stretch
+        $display("[%0t ns] Injecting second pulse while STRETCHING...", $time);
+        pcs <= 1;
+        @(posedge clk);
+        pcs <= 0;
+
+        // Observe re-triggered extended pulse duration
+        wait(pcs_extended == 0);
+        $display("[%0t ns] Pulse extender returned to IDLE.", $time);
+        #40;
+        
+        // ---------------------------------------------------------------------
+        // 4. Re-triggering Test Case (Pulse arrives while IN STRETCHING)
+        // ---------------------------------------------------------------------
+        $display("[%0t ns] Test 2: Re-triggering Test (Pulse during STRETCHING)", $time);
+        
+        // Initial trigger pulse
+        @(posedge clk);
+        pcs <= 1;
+        @(posedge clk);
+        pcs <= 0;
+        
+        // Wait 1 clock cycle (module is in STRETCHING state mid-way)
+        repeat (1) @(posedge clk);
+        
+        // Re-trigger with a second pulse during active stretch
+        $display("[%0t ns] Injecting second pulse while STRETCHING...", $time);
+        pcs <= 1;
+        @(posedge clk);
+        pcs <= 0;
+
+        // Observe re-triggered extended pulse duration
+        wait(pcs_extended == 0);
+        $display("[%0t ns] Pulse extender returned to IDLE.", $time);
+        #40;
+
+        // ---------------------------------------------------------------------
+        // 4. Glitch / Short Pulse Test
+        // ---------------------------------------------------------------------
+        $display("[%0t ns] Test 3: Sub-cycle glitch pulse test", $time);
         #2;
         pcs = 1;
         #1;
@@ -89,16 +113,19 @@ module pcs_tb_extender;
         pcs = 1;
         #1;
         pcs = 0;
-         
-        #5
-        
-        #2
-        
-        // dont do anything for a while
         #30;
-        
+
         // End simulation
+        $display("[%0t ns] All tests completed.", $time);
         $finish;
+    end
+
+    // Optional real-time output monitor
+    always @(posedge clk) begin
+        if (!rst) begin
+            $display("[%0t ns] clk_edge | pulse_in = %b | pulse_out = %b | state = %b | cnt = %d", 
+                     $time, pcs, pcs_extended, dut.state, dut.cnt);
+        end
     end
 
 endmodule

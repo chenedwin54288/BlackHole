@@ -26,37 +26,43 @@ module pcs_extender#(
     input clk,  
     input rst,
     input pulse_in,        
-    output reg pulse_out
+    output pulse_out
 );
 
-    reg async_reset = 0;
-    reg [31:0] cnt = 32'd0; 
+    // states: IDLE -> STRETCHING
+    reg [0:0] state, next_state;
+    localparam IDLE = 1'b0,
+               STRETCHING = 1'b1;
+               
+    // assume maximum stretch is up to 2^32
+    reg [31:0] cnt = 32'd1; 
     
-    // async edge latch
-    always @(posedge pulse_in) begin
-        if (async_reset) begin
-            pulse_out <= 0;   
-        end else begin
-            pulse_out <= 1;
-        end 
-    end
-    
+    // state transition logic
     always @(posedge clk) begin
-        if(rst) begin
-            cnt <= 0;
-            async_reset <= 1;
+        if (rst) begin
+            state <= IDLE;
+            cnt <= 32'd1;
         end else begin
-            if(pulse_out) begin
-                if(cnt < STRETCH) begin
-                    cnt <= cnt + 1;
-                end else begin
-                    cnt <= 0;
-                    async_reset <= 1;
-                end
-            end else begin
-                async_reset <= 0;
-            end
-        end
-    end
+            state <= next_state;
+           
+            if (state == STRETCHING) begin
+                cnt <= cnt + 32'd1;
+            end else 
+                cnt <= 32'd1; 
+        end 
+    end 
+    
+    // combinational logic
+    always @(*) begin
+        next_state = state; 
+        
+        case (state)
+            IDLE: next_state = pulse_in ? STRETCHING : IDLE;
+            STRETCHING: next_state = (cnt == STRETCH) ? IDLE : STRETCHING;  
+            default: next_state = IDLE;
+        endcase
+    end 
+    
+    assign pulse_out = (state == STRETCHING) ? 1 : 0;
    
 endmodule
