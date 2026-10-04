@@ -15,3 +15,11 @@
 *.mcs
 *.rpt
 *.dcp
+
+# Local tooling and credentials
+/.agents/
+/.aws/
+/.codex/
+
+# Temporary location of the repository metadata during migration
+/TSU/.git/
