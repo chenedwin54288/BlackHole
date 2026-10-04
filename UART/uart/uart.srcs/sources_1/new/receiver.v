@@ -22,9 +22,9 @@ module receiver (
     end
 
     // Define states for the reception process
-    parameter RX_STATE_START = 2'b00;  // Waiting for start bit
-    parameter RX_STATE_DATA  = 2'b01;  // Receiving data bits
-    parameter RX_STATE_STOP  = 2'b10;  // Checking stop bit
+    localparam RX_STATE_START = 2'b00,  // Waiting for start bit
+               RX_STATE_DATA  = 2'b01,  // Receiving data bits
+               RX_STATE_STOP  = 2'b10;  // Checking stop bit
 
     // Internal state registers
     reg [1:0] state = RX_STATE_START;  // Initial state
@@ -37,27 +37,32 @@ module receiver (
         if (ready_clr)
             ready <= 1'b0;  // Reset ready signal when cleared
 
-        if (clken && ~Rx_en) begin  // Only process data if clock is enabled and Rx is not enabled
+        if (clken && Rx_en) begin  // Only process data if clock is enabled and Rx is not enabled
             case (state)
+            
                 RX_STATE_START: begin  // Handle the start bit
                     if (!Rx || sample != 0)  // Check for the start condition
-                        sample <= sample + 1;  // Increment sample counter
+                        sample <= sample + 1'b1;  // Increment sample counter
                     if (sample == 15) begin  // If a full bit has been sampled
                         state <= RX_STATE_DATA;  // Move to data receiving state
-                        bit_pos <= 0;  // Reset bit position
-                        sample <= 0;   // Reset sample counter
+                        bit_pos <= 0;  
+                        sample <= 0;   
                         scratch <= 0;  // Clear scratch register
                     end
                 end
+                
+                
                 RX_STATE_DATA: begin  // Handle data reception
-                    sample <= sample + 1;  // Increment sample counter
-                    if (sample == 8) begin  // Midpoint of data bit sampling
-                        scratch[bit_pos[2:0]] <= Rx;  // Store bit in scratch register
-                        bit_pos <= bit_pos + 1;  // Move to the next bit
+                    sample <= sample + 1'b1;     // Increment sample counter
+                    if (sample == 8) begin      // Midpoint of data bit sampling
+                        scratch[bit_pos] <= Rx;  // Store bit in scratch register
+                        bit_pos <= bit_pos + 4'b1;  // Move to the next bit
                     end
                     if (bit_pos == 8 && sample == 15)  // If last bit sampled
                         state <= RX_STATE_STOP;  // Move to stop bit verification
                 end
+                
+                
                 RX_STATE_STOP: begin  // Handle stop bit
                     if (sample == 15 || (sample >= 8 && !Rx)) begin  // Verify stop bit condition
                         state <= RX_STATE_START;  // Reset to start for new transmission
@@ -65,8 +70,10 @@ module receiver (
                         ready <= 1'b1;  // Indicate that data is ready
                         sample <= 0;  // Reset sample counter
                     end else
-                        sample <= sample + 1;  // Continue sampling stop bit
+                        sample <= sample + 1'b1;  // Continue sampling stop bit
                 end
+                
+                
                 default: begin  // Default case to handle unexpected states
                     state <= RX_STATE_START;  // Reset to initial state
                 end
