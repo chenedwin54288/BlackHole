@@ -97,10 +97,77 @@ module sum1s #(
     parameter integer NUM_STAGES = 9
 )(
     input wire sample_clk,
-    input wire [(2 ** NUM_STAGES) - 1:0] taps0,//2^9 == 512
-    output wire [NUM_STAGES:0] sumbits
+    input wire [(2 ** NUM_STAGES) - 1:0] taps_in,//2^9 == 512
+    output wire [NUM_STAGES:0] sum_bits
 );
 
+    wire [511:0] taps_padded = {32'b0, taps_in};
 
+    // Intermediate registered outputs.
+    wire [511:0] s1;  // 256 x 2-bit
+    wire [383:0] s2;  // 128 x 3-bit
+    wire [255:0] s3;  //  64 x 4-bit
+    wire [159:0] s4;  //  32 x 5-bit
+    wire [95:0]  s5;  //  16 x 6-bit
+    wire [55:0]  s6;  //   8 x 7-bit
+    wire [31:0]  s7;  //   4 x 8-bit
+    wire [17:0]  s8;  //   2 x 9-bit
+    wire [9:0]   s9;  //   1 x 10-bit
+
+    sum1s_stage #(.STAGE(1), .NUM_STAGES(NUM_STAGES)) u_stage1 (
+        .sample_clk(sample_clk),
+        .din(taps_padded),
+        .dout(s1)
+    );
+
+    sum1s_stage #(.STAGE(2), .NUM_STAGES(NUM_STAGES)) u_stage2 (
+        .sample_clk(sample_clk),
+        .din(s1),
+        .dout(s2)
+    );
+
+    sum1s_stage #(.STAGE(3), .NUM_STAGES(NUM_STAGES)) u_stage3 (
+        .sample_clk(sample_clk),
+        .din(s2),
+        .dout(s3)
+    );
+
+    sum1s_stage #(.STAGE(4), .NUM_STAGES(NUM_STAGES)) u_stage4 (
+        .sample_clk(sample_clk),
+        .din(s3),
+        .dout(s4)
+    );
+
+    sum1s_stage #(.STAGE(5), .NUM_STAGES(NUM_STAGES)) u_stage5 (
+        .sample_clk(sample_clk),
+        .din(s4),
+        .dout(s5)
+    );
+
+    sum1s_stage #(.STAGE(6), .NUM_STAGES(NUM_STAGES)) u_stage6 (
+        .sample_clk(sample_clk),
+        .din(s5),
+        .dout(s6)
+    );
+
+    sum1s_stage #(.STAGE(7), .NUM_STAGES(NUM_STAGES)) u_stage7 (
+        .sample_clk(sample_clk),
+        .din(s6),
+        .dout(s7)
+    );
+
+    sum1s_stage #(.STAGE(8), .NUM_STAGES(NUM_STAGES)) u_stage8 (
+        .sample_clk(sample_clk),
+        .din(s7),
+        .dout(s8)
+    );
+
+    sum1s_stage #(.STAGE(9), .NUM_STAGES(NUM_STAGES)) u_stage9 (
+        .sample_clk(sample_clk),
+        .din(s8),
+        .dout(s9)
+    );
+
+    assign sum_bits = s9;
 
 endmodule
