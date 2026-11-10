@@ -110,6 +110,7 @@ module uart_tb;
 
         send_byte(8'h55);
         check_received_byte(8'h55);
+        
 
         if (errors == 0)
             $display("SUCCESS: all UART bytes were received correctly");
