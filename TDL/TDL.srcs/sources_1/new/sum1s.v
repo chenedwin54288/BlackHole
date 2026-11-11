@@ -78,6 +78,8 @@ module sum1s_stage #(
             //        b = [0]xx
             //     +------------
             //      sum = [?]xx
+            // AT STAGE = 9, OUT_WITDH == 10
+            // i = 0, sum_raw[9:0]
             assign sum_raw[i*OUT_WIDTH +: OUT_WIDTH] =
                 {1'b0, a} + {1'b0, b};
 
