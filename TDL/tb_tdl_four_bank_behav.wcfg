@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_tdl_four_bank_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="tb_tdl_four_bank" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0fs"></ZoomStartTime>
+      <ZoomEndTime time="237000fs"></ZoomEndTime>
+      <Cursor1Time time="25855fs"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="533"></NameColumnWidth>
+      <ValueColumnWidth column_width="259"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="11" />
+   <wvobject fp_name="/tb_tdl_four_bank/event_in" type="logic">
+      <obj_property name="ElementShortName">event_in</obj_property>
+      <obj_property name="ObjectShortName">event_in</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/sample_clk" type="logic">
+      <obj_property name="ElementShortName">sample_clk</obj_property>
+      <obj_property name="ObjectShortName">sample_clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/dut/extended_tdl0" type="array">
+      <obj_property name="ElementShortName">extended_tdl0[511:0]</obj_property>
+      <obj_property name="ObjectShortName">extended_tdl0[511:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/dut/n0" type="array">
+      <obj_property name="ElementShortName">n0[9:0]</obj_property>
+      <obj_property name="ObjectShortName">n0[9:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/dut/extended_tdl1" type="array">
+      <obj_property name="ElementShortName">extended_tdl1[511:0]</obj_property>
+      <obj_property name="ObjectShortName">extended_tdl1[511:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/dut/n1" type="array">
+      <obj_property name="ElementShortName">n1[9:0]</obj_property>
+      <obj_property name="ObjectShortName">n1[9:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/dut/extended_tdl2" type="array">
+      <obj_property name="ElementShortName">extended_tdl2[511:0]</obj_property>
+      <obj_property name="ObjectShortName">extended_tdl2[511:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/dut/n2" type="array">
+      <obj_property name="ElementShortName">n2[9:0]</obj_property>
+      <obj_property name="ObjectShortName">n2[9:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/dut/extended_tdl3" type="array">
+      <obj_property name="ElementShortName">extended_tdl3[511:0]</obj_property>
+      <obj_property name="ObjectShortName">extended_tdl3[511:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/dut/n3" type="array">
+      <obj_property name="ElementShortName">n3[9:0]</obj_property>
+      <obj_property name="ObjectShortName">n3[9:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_tdl_four_bank/cal_input" type="array">
+      <obj_property name="ElementShortName">cal_input[11:0]</obj_property>
+      <obj_property name="ObjectShortName">cal_input[11:0]</obj_property>
+   </wvobject>
+</wave_config>

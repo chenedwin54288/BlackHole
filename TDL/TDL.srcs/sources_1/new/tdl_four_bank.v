@@ -104,7 +104,7 @@ module tdl_four_bank #(
     
     
     // 2 stage merging
-    merge2(
+    merge2 mg2(
         .sample_clk(sample_clk),
         .n0(n0),
         .n1(n1),
