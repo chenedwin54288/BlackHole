@@ -3,7 +3,7 @@
    <wave_state>
    </wave_state>
    <db_ref_list>
-      <db_ref path="tb_tdl_four_bank_behav.wdb" id="1">
+      <db_ref path="tb_tdl_four_bank_time_impl.wdb" id="1">
          <top_modules>
             <top_module name="glbl" />
             <top_module name="tb_tdl_four_bank" />
@@ -11,15 +11,15 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="0fs"></ZoomStartTime>
-      <ZoomEndTime time="237000fs"></ZoomEndTime>
-      <Cursor1Time time="25855fs"></Cursor1Time>
+      <ZoomStartTime time="103297fs"></ZoomStartTime>
+      <ZoomEndTime time="155598fs"></ZoomEndTime>
+      <Cursor1Time time="121797fs"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
-      <NameColumnWidth column_width="533"></NameColumnWidth>
-      <ValueColumnWidth column_width="259"></ValueColumnWidth>
+      <NameColumnWidth column_width="456"></NameColumnWidth>
+      <ValueColumnWidth column_width="209"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="11" />
+   <WVObjectSize size="7" />
    <wvobject fp_name="/tb_tdl_four_bank/event_in" type="logic">
       <obj_property name="ElementShortName">event_in</obj_property>
       <obj_property name="ObjectShortName">event_in</obj_property>
@@ -28,37 +28,121 @@
       <obj_property name="ElementShortName">sample_clk</obj_property>
       <obj_property name="ObjectShortName">sample_clk</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_tdl_four_bank/dut/extended_tdl0" type="array">
-      <obj_property name="ElementShortName">extended_tdl0[511:0]</obj_property>
-      <obj_property name="ObjectShortName">extended_tdl0[511:0]</obj_property>
+   <wvobject fp_name="group26" type="group">
+      <obj_property name="label">TDL0</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl0/CLK" type="logic">
+         <obj_property name="ElementShortName">CLK</obj_property>
+         <obj_property name="ObjectShortName">CLK</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl0/event_in_IBUF" type="logic">
+         <obj_property name="ElementShortName">event_in_IBUF</obj_property>
+         <obj_property name="ObjectShortName">event_in_IBUF</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/sum0/u_stage1/out" type="array">
+         <obj_property name="ElementShortName">out[479:0]</obj_property>
+         <obj_property name="ObjectShortName">out[479:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl0/tap_regs" type="array">
+         <obj_property name="ElementShortName">tap_regs[479:0]</obj_property>
+         <obj_property name="ObjectShortName">tap_regs[479:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/sum0/u_stage9/sum_bits" type="array">
+         <obj_property name="ElementShortName">sum_bits[9:0]</obj_property>
+         <obj_property name="ObjectShortName">sum_bits[9:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/n0" type="array">
+         <obj_property name="ElementShortName">n0[9:0]</obj_property>
+         <obj_property name="ObjectShortName">n0[9:0]</obj_property>
+      </wvobject>
    </wvobject>
-   <wvobject fp_name="/tb_tdl_four_bank/dut/n0" type="array">
-      <obj_property name="ElementShortName">n0[9:0]</obj_property>
-      <obj_property name="ObjectShortName">n0[9:0]</obj_property>
+   <wvobject fp_name="group27" type="group">
+      <obj_property name="label">TDL1</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl1/CLK" type="logic">
+         <obj_property name="ElementShortName">CLK</obj_property>
+         <obj_property name="ObjectShortName">CLK</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl1/event_in_IBUF" type="logic">
+         <obj_property name="ElementShortName">event_in_IBUF</obj_property>
+         <obj_property name="ObjectShortName">event_in_IBUF</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/sum1/out" type="array">
+         <obj_property name="ElementShortName">out[479:0]</obj_property>
+         <obj_property name="ObjectShortName">out[479:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl1/tap_regs" type="array">
+         <obj_property name="ElementShortName">tap_regs[479:0]</obj_property>
+         <obj_property name="ObjectShortName">tap_regs[479:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/sum1/sum_bits" type="array">
+         <obj_property name="ElementShortName">sum_bits[9:0]</obj_property>
+         <obj_property name="ObjectShortName">sum_bits[9:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/n1" type="array">
+         <obj_property name="ElementShortName">n1[9:0]</obj_property>
+         <obj_property name="ObjectShortName">n1[9:0]</obj_property>
+      </wvobject>
    </wvobject>
-   <wvobject fp_name="/tb_tdl_four_bank/dut/extended_tdl1" type="array">
-      <obj_property name="ElementShortName">extended_tdl1[511:0]</obj_property>
-      <obj_property name="ObjectShortName">extended_tdl1[511:0]</obj_property>
+   <wvobject fp_name="group28" type="group">
+      <obj_property name="label">TDL2</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl2/CLK" type="logic">
+         <obj_property name="ElementShortName">CLK</obj_property>
+         <obj_property name="ObjectShortName">CLK</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl2/event_in_IBUF" type="logic">
+         <obj_property name="ElementShortName">event_in_IBUF</obj_property>
+         <obj_property name="ObjectShortName">event_in_IBUF</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/sum2/out" type="array">
+         <obj_property name="ElementShortName">out[479:0]</obj_property>
+         <obj_property name="ObjectShortName">out[479:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl2/tap_regs" type="array">
+         <obj_property name="ElementShortName">tap_regs[479:0]</obj_property>
+         <obj_property name="ObjectShortName">tap_regs[479:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/sum2/sum_bits" type="array">
+         <obj_property name="ElementShortName">sum_bits[9:0]</obj_property>
+         <obj_property name="ObjectShortName">sum_bits[9:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/n2" type="array">
+         <obj_property name="ElementShortName">n2[9:0]</obj_property>
+         <obj_property name="ObjectShortName">n2[9:0]</obj_property>
+      </wvobject>
    </wvobject>
-   <wvobject fp_name="/tb_tdl_four_bank/dut/n1" type="array">
-      <obj_property name="ElementShortName">n1[9:0]</obj_property>
-      <obj_property name="ObjectShortName">n1[9:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_tdl_four_bank/dut/extended_tdl2" type="array">
-      <obj_property name="ElementShortName">extended_tdl2[511:0]</obj_property>
-      <obj_property name="ObjectShortName">extended_tdl2[511:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_tdl_four_bank/dut/n2" type="array">
-      <obj_property name="ElementShortName">n2[9:0]</obj_property>
-      <obj_property name="ObjectShortName">n2[9:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_tdl_four_bank/dut/extended_tdl3" type="array">
-      <obj_property name="ElementShortName">extended_tdl3[511:0]</obj_property>
-      <obj_property name="ObjectShortName">extended_tdl3[511:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_tdl_four_bank/dut/n3" type="array">
-      <obj_property name="ElementShortName">n3[9:0]</obj_property>
-      <obj_property name="ObjectShortName">n3[9:0]</obj_property>
+   <wvobject fp_name="group29" type="group">
+      <obj_property name="label">TDL3</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl3/CLK" type="logic">
+         <obj_property name="ElementShortName">CLK</obj_property>
+         <obj_property name="ObjectShortName">CLK</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl3/event_in_IBUF" type="logic">
+         <obj_property name="ElementShortName">event_in_IBUF</obj_property>
+         <obj_property name="ObjectShortName">event_in_IBUF</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/sum3/out" type="array">
+         <obj_property name="ElementShortName">out[479:0]</obj_property>
+         <obj_property name="ObjectShortName">out[479:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/u_tdl3/tap_regs" type="array">
+         <obj_property name="ElementShortName">tap_regs[479:0]</obj_property>
+         <obj_property name="ObjectShortName">tap_regs[479:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/sum3/sum_bits" type="array">
+         <obj_property name="ElementShortName">sum_bits[9:0]</obj_property>
+         <obj_property name="ObjectShortName">sum_bits[9:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_tdl_four_bank/dut/n3" type="array">
+         <obj_property name="ElementShortName">n3[9:0]</obj_property>
+         <obj_property name="ObjectShortName">n3[9:0]</obj_property>
+      </wvobject>
    </wvobject>
    <wvobject fp_name="/tb_tdl_four_bank/cal_input" type="array">
       <obj_property name="ElementShortName">cal_input[11:0]</obj_property>
