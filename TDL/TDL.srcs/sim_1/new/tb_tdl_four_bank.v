@@ -29,7 +29,7 @@ module tb_tdl_four_bank;
         event_in = 1'b1;
         $display("Event 1 at %0t", $time);
 
-        #0.4;
+        #2;
         event_in = 1'b0;
 
         // Wait before the next event
@@ -40,7 +40,7 @@ module tb_tdl_four_bank;
         event_in = 1'b1;
         $display("Event 2 at %0t", $time);
 
-        #0.4;
+        #2;
         event_in = 1'b0;
 
         // Wait for the decoder and adder pipelines
