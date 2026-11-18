@@ -1,0 +1,916 @@
+{
+  "schema_version": 1,
+  "source_vcd": "/mnt/c/users/chen2/onedrive/desktop/epfl/ma3/blackhole/TDL/analysis/simulation/tdl_waveforms.vcd",
+  "vcd_timescale": "1ps",
+  "time_and_delay_unit": "ps",
+  "definition": {
+    "delay_sign": "destination rising edge minus source rising edge",
+    "capture": "a TDL-local CLK rising edge; out changes occur after capture",
+    "out": "decoder out bus; current netlist connects it to tap_regs",
+    "tap_index": "0 is the least significant VCD vector bit"
+  },
+  "events": [
+    {
+      "index": 1,
+      "event_rise_ps": 121250,
+      "next_event_rise_ps": 154000,
+      "tdls": {
+        "TDL0": {
+          "signals": {
+            "event_in_ibuf": "/tb_tdl_four_bank/dut/u_tdl0/event_in_IBUF",
+            "clk": "/tb_tdl_four_bank/dut/u_tdl0/CLK",
+            "taps_raw": "/tb_tdl_four_bank/dut/u_tdl0/taps_raw",
+            "out": "/tb_tdl_four_bank/dut/sum0/u_stage1/out",
+            "tap_regs": "/tb_tdl_four_bank/dut/u_tdl0/tap_regs"
+          },
+          "out_matches_tap_regs": true,
+          "edges_ps": {
+            "event_in_ibuf_rise": 122264,
+            "tap0_rise": 123378,
+            "tap479_rise": 126602
+          },
+          "delays_ps": {
+            "event_to_ibuf": 1014,
+            "ibuf_to_tap0": 1114,
+            "tap0_to_tap479": 3224,
+            "sample_clk_to_clk_median": 889,
+            "first_changing_capture_clk_to_out_first": 172,
+            "first_changing_capture_clk_to_out_last": 180
+          },
+          "first_changing_capture_clk_ps": 123889,
+          "sampling_count_between_taps": 2,
+          "out_change_count_between_taps": 43,
+          "out_unknown_change_count_between_taps": 0,
+          "captures": [
+            {
+              "sample_clk_rise_ps": 121000,
+              "clk_rise_ps": 121889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": -1489,
+              "within_tap_window": false,
+              "out_first_change_ps": null,
+              "out_last_change_ps": null,
+              "clk_to_out_first_ps": null,
+              "clk_to_out_last_ps": null,
+              "out_change_count": 0,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 123000,
+              "clk_rise_ps": 123889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 511,
+              "within_tap_window": true,
+              "out_first_change_ps": 124061,
+              "out_last_change_ps": 124069,
+              "clk_to_out_first_ps": 172,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 8,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 88,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 125000,
+              "clk_rise_ps": 125889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 2511,
+              "within_tap_window": true,
+              "out_first_change_ps": 126033,
+              "out_last_change_ps": 126069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 35,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 280,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 127000,
+              "clk_rise_ps": 127889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 4511,
+              "within_tap_window": false,
+              "out_first_change_ps": 128033,
+              "out_last_change_ps": 128065,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 176,
+              "out_change_count": 32,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 80,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 129000,
+              "clk_rise_ps": 129889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 6511,
+              "within_tap_window": false,
+              "out_first_change_ps": 130055,
+              "out_last_change_ps": 130063,
+              "clk_to_out_first_ps": 166,
+              "clk_to_out_last_ps": 174,
+              "out_change_count": 8,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            }
+          ],
+          "issues": []
+        },
+        "TDL1": {
+          "signals": {
+            "event_in_ibuf": "/tb_tdl_four_bank/dut/u_tdl1/event_in_IBUF",
+            "clk": "/tb_tdl_four_bank/dut/u_tdl1/CLK",
+            "taps_raw": "/tb_tdl_four_bank/dut/u_tdl1/taps_raw",
+            "out": "/tb_tdl_four_bank/dut/sum1/out",
+            "tap_regs": "/tb_tdl_four_bank/dut/u_tdl1/tap_regs"
+          },
+          "out_matches_tap_regs": true,
+          "edges_ps": {
+            "event_in_ibuf_rise": 122264,
+            "tap0_rise": 123381,
+            "tap479_rise": 126605
+          },
+          "delays_ps": {
+            "event_to_ibuf": 1014,
+            "ibuf_to_tap0": 1117,
+            "tap0_to_tap479": 3224,
+            "sample_clk_to_clk_median": 889,
+            "first_changing_capture_clk_to_out_first": 172,
+            "first_changing_capture_clk_to_out_last": 180
+          },
+          "first_changing_capture_clk_ps": 123889,
+          "sampling_count_between_taps": 2,
+          "out_change_count_between_taps": 43,
+          "out_unknown_change_count_between_taps": 0,
+          "captures": [
+            {
+              "sample_clk_rise_ps": 121000,
+              "clk_rise_ps": 121889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": -1492,
+              "within_tap_window": false,
+              "out_first_change_ps": null,
+              "out_last_change_ps": null,
+              "clk_to_out_first_ps": null,
+              "clk_to_out_last_ps": null,
+              "out_change_count": 0,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 123000,
+              "clk_rise_ps": 123889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 508,
+              "within_tap_window": true,
+              "out_first_change_ps": 124061,
+              "out_last_change_ps": 124069,
+              "clk_to_out_first_ps": 172,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 8,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 88,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 125000,
+              "clk_rise_ps": 125889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 2508,
+              "within_tap_window": true,
+              "out_first_change_ps": 126033,
+              "out_last_change_ps": 126069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 35,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 280,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 127000,
+              "clk_rise_ps": 127889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 4508,
+              "within_tap_window": false,
+              "out_first_change_ps": 128033,
+              "out_last_change_ps": 128065,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 176,
+              "out_change_count": 32,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 81,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 129000,
+              "clk_rise_ps": 129889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 6508,
+              "within_tap_window": false,
+              "out_first_change_ps": 130055,
+              "out_last_change_ps": 130063,
+              "clk_to_out_first_ps": 166,
+              "clk_to_out_last_ps": 174,
+              "out_change_count": 8,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            }
+          ],
+          "issues": []
+        },
+        "TDL2": {
+          "signals": {
+            "event_in_ibuf": "/tb_tdl_four_bank/dut/u_tdl2/event_in_IBUF",
+            "clk": "/tb_tdl_four_bank/dut/u_tdl2/CLK",
+            "taps_raw": "/tb_tdl_four_bank/dut/u_tdl2/taps_raw",
+            "out": "/tb_tdl_four_bank/dut/sum2/out",
+            "tap_regs": "/tb_tdl_four_bank/dut/u_tdl2/tap_regs"
+          },
+          "out_matches_tap_regs": true,
+          "edges_ps": {
+            "event_in_ibuf_rise": 122264,
+            "tap0_rise": 123378,
+            "tap479_rise": 126602
+          },
+          "delays_ps": {
+            "event_to_ibuf": 1014,
+            "ibuf_to_tap0": 1114,
+            "tap0_to_tap479": 3224,
+            "sample_clk_to_clk_median": 889,
+            "first_changing_capture_clk_to_out_first": 172,
+            "first_changing_capture_clk_to_out_last": 180
+          },
+          "first_changing_capture_clk_ps": 123889,
+          "sampling_count_between_taps": 2,
+          "out_change_count_between_taps": 43,
+          "out_unknown_change_count_between_taps": 0,
+          "captures": [
+            {
+              "sample_clk_rise_ps": 121000,
+              "clk_rise_ps": 121889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": -1489,
+              "within_tap_window": false,
+              "out_first_change_ps": null,
+              "out_last_change_ps": null,
+              "clk_to_out_first_ps": null,
+              "clk_to_out_last_ps": null,
+              "out_change_count": 0,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 123000,
+              "clk_rise_ps": 123889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 511,
+              "within_tap_window": true,
+              "out_first_change_ps": 124061,
+              "out_last_change_ps": 124069,
+              "clk_to_out_first_ps": 172,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 8,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 88,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 125000,
+              "clk_rise_ps": 125889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 2511,
+              "within_tap_window": true,
+              "out_first_change_ps": 126033,
+              "out_last_change_ps": 126069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 35,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 280,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 127000,
+              "clk_rise_ps": 127889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 4511,
+              "within_tap_window": false,
+              "out_first_change_ps": 128033,
+              "out_last_change_ps": 128065,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 176,
+              "out_change_count": 32,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 80,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 129000,
+              "clk_rise_ps": 129889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 6511,
+              "within_tap_window": false,
+              "out_first_change_ps": 130055,
+              "out_last_change_ps": 130063,
+              "clk_to_out_first_ps": 166,
+              "clk_to_out_last_ps": 174,
+              "out_change_count": 8,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            }
+          ],
+          "issues": []
+        },
+        "TDL3": {
+          "signals": {
+            "event_in_ibuf": "/tb_tdl_four_bank/dut/u_tdl3/event_in_IBUF",
+            "clk": "/tb_tdl_four_bank/dut/u_tdl3/CLK",
+            "taps_raw": "/tb_tdl_four_bank/dut/u_tdl3/taps_raw",
+            "out": "/tb_tdl_four_bank/dut/sum3/out",
+            "tap_regs": "/tb_tdl_four_bank/dut/u_tdl3/tap_regs"
+          },
+          "out_matches_tap_regs": true,
+          "edges_ps": {
+            "event_in_ibuf_rise": 122264,
+            "tap0_rise": 123378,
+            "tap479_rise": 126602
+          },
+          "delays_ps": {
+            "event_to_ibuf": 1014,
+            "ibuf_to_tap0": 1114,
+            "tap0_to_tap479": 3224,
+            "sample_clk_to_clk_median": 889,
+            "first_changing_capture_clk_to_out_first": 172,
+            "first_changing_capture_clk_to_out_last": 180
+          },
+          "first_changing_capture_clk_ps": 123889,
+          "sampling_count_between_taps": 2,
+          "out_change_count_between_taps": 43,
+          "out_unknown_change_count_between_taps": 0,
+          "captures": [
+            {
+              "sample_clk_rise_ps": 121000,
+              "clk_rise_ps": 121889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": -1489,
+              "within_tap_window": false,
+              "out_first_change_ps": null,
+              "out_last_change_ps": null,
+              "clk_to_out_first_ps": null,
+              "clk_to_out_last_ps": null,
+              "out_change_count": 0,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 123000,
+              "clk_rise_ps": 123889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 511,
+              "within_tap_window": true,
+              "out_first_change_ps": 124061,
+              "out_last_change_ps": 124069,
+              "clk_to_out_first_ps": 172,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 8,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 88,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 125000,
+              "clk_rise_ps": 125889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 2511,
+              "within_tap_window": true,
+              "out_first_change_ps": 126033,
+              "out_last_change_ps": 126069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 35,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 280,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 127000,
+              "clk_rise_ps": 127889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 4511,
+              "within_tap_window": false,
+              "out_first_change_ps": 128033,
+              "out_last_change_ps": 128065,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 176,
+              "out_change_count": 32,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 80,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 129000,
+              "clk_rise_ps": 129889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 6511,
+              "within_tap_window": false,
+              "out_first_change_ps": 130055,
+              "out_last_change_ps": 130063,
+              "clk_to_out_first_ps": 166,
+              "clk_to_out_last_ps": 174,
+              "out_change_count": 8,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            }
+          ],
+          "issues": []
+        }
+      }
+    },
+    {
+      "index": 2,
+      "event_rise_ps": 154000,
+      "next_event_rise_ps": null,
+      "tdls": {
+        "TDL0": {
+          "signals": {
+            "event_in_ibuf": "/tb_tdl_four_bank/dut/u_tdl0/event_in_IBUF",
+            "clk": "/tb_tdl_four_bank/dut/u_tdl0/CLK",
+            "taps_raw": "/tb_tdl_four_bank/dut/u_tdl0/taps_raw",
+            "out": "/tb_tdl_four_bank/dut/sum0/u_stage1/out",
+            "tap_regs": "/tb_tdl_four_bank/dut/u_tdl0/tap_regs"
+          },
+          "out_matches_tap_regs": true,
+          "edges_ps": {
+            "event_in_ibuf_rise": 155014,
+            "tap0_rise": 156128,
+            "tap479_rise": 159352
+          },
+          "delays_ps": {
+            "event_to_ibuf": 1014,
+            "ibuf_to_tap0": 1114,
+            "tap0_to_tap479": 3224,
+            "sample_clk_to_clk_median": 889.0,
+            "first_changing_capture_clk_to_out_first": 144,
+            "first_changing_capture_clk_to_out_last": 180
+          },
+          "first_changing_capture_clk_ps": 157889,
+          "sampling_count_between_taps": 1,
+          "out_change_count_between_taps": 31,
+          "out_unknown_change_count_between_taps": 0,
+          "captures": [
+            {
+              "sample_clk_rise_ps": 155000,
+              "clk_rise_ps": 155889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": -239,
+              "within_tap_window": false,
+              "out_first_change_ps": null,
+              "out_last_change_ps": null,
+              "clk_to_out_first_ps": null,
+              "clk_to_out_last_ps": null,
+              "out_change_count": 0,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 157000,
+              "clk_rise_ps": 157889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 1761,
+              "within_tap_window": true,
+              "out_first_change_ps": 158033,
+              "out_last_change_ps": 158069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 31,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 280,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 159000,
+              "clk_rise_ps": 159889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 3761,
+              "within_tap_window": false,
+              "out_first_change_ps": 160033,
+              "out_last_change_ps": 160069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 36,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 200,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 161000,
+              "clk_rise_ps": 161889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 5761,
+              "within_tap_window": false,
+              "out_first_change_ps": 162040,
+              "out_last_change_ps": 162063,
+              "clk_to_out_first_ps": 151,
+              "clk_to_out_last_ps": 174,
+              "out_change_count": 22,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            }
+          ],
+          "issues": []
+        },
+        "TDL1": {
+          "signals": {
+            "event_in_ibuf": "/tb_tdl_four_bank/dut/u_tdl1/event_in_IBUF",
+            "clk": "/tb_tdl_four_bank/dut/u_tdl1/CLK",
+            "taps_raw": "/tb_tdl_four_bank/dut/u_tdl1/taps_raw",
+            "out": "/tb_tdl_four_bank/dut/sum1/out",
+            "tap_regs": "/tb_tdl_four_bank/dut/u_tdl1/tap_regs"
+          },
+          "out_matches_tap_regs": true,
+          "edges_ps": {
+            "event_in_ibuf_rise": 155014,
+            "tap0_rise": 156131,
+            "tap479_rise": 159355
+          },
+          "delays_ps": {
+            "event_to_ibuf": 1014,
+            "ibuf_to_tap0": 1117,
+            "tap0_to_tap479": 3224,
+            "sample_clk_to_clk_median": 889.0,
+            "first_changing_capture_clk_to_out_first": 144,
+            "first_changing_capture_clk_to_out_last": 180
+          },
+          "first_changing_capture_clk_ps": 157889,
+          "sampling_count_between_taps": 1,
+          "out_change_count_between_taps": 31,
+          "out_unknown_change_count_between_taps": 0,
+          "captures": [
+            {
+              "sample_clk_rise_ps": 155000,
+              "clk_rise_ps": 155889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": -242,
+              "within_tap_window": false,
+              "out_first_change_ps": null,
+              "out_last_change_ps": null,
+              "clk_to_out_first_ps": null,
+              "clk_to_out_last_ps": null,
+              "out_change_count": 0,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 157000,
+              "clk_rise_ps": 157889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 1758,
+              "within_tap_window": true,
+              "out_first_change_ps": 158033,
+              "out_last_change_ps": 158069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 31,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 279,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 159000,
+              "clk_rise_ps": 159889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 3758,
+              "within_tap_window": false,
+              "out_first_change_ps": 160033,
+              "out_last_change_ps": 160069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 36,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 201,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 161000,
+              "clk_rise_ps": 161889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 5758,
+              "within_tap_window": false,
+              "out_first_change_ps": 162040,
+              "out_last_change_ps": 162063,
+              "clk_to_out_first_ps": 151,
+              "clk_to_out_last_ps": 174,
+              "out_change_count": 23,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            }
+          ],
+          "issues": []
+        },
+        "TDL2": {
+          "signals": {
+            "event_in_ibuf": "/tb_tdl_four_bank/dut/u_tdl2/event_in_IBUF",
+            "clk": "/tb_tdl_four_bank/dut/u_tdl2/CLK",
+            "taps_raw": "/tb_tdl_four_bank/dut/u_tdl2/taps_raw",
+            "out": "/tb_tdl_four_bank/dut/sum2/out",
+            "tap_regs": "/tb_tdl_four_bank/dut/u_tdl2/tap_regs"
+          },
+          "out_matches_tap_regs": true,
+          "edges_ps": {
+            "event_in_ibuf_rise": 155014,
+            "tap0_rise": 156128,
+            "tap479_rise": 159352
+          },
+          "delays_ps": {
+            "event_to_ibuf": 1014,
+            "ibuf_to_tap0": 1114,
+            "tap0_to_tap479": 3224,
+            "sample_clk_to_clk_median": 889.0,
+            "first_changing_capture_clk_to_out_first": 144,
+            "first_changing_capture_clk_to_out_last": 180
+          },
+          "first_changing_capture_clk_ps": 157889,
+          "sampling_count_between_taps": 1,
+          "out_change_count_between_taps": 31,
+          "out_unknown_change_count_between_taps": 0,
+          "captures": [
+            {
+              "sample_clk_rise_ps": 155000,
+              "clk_rise_ps": 155889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": -239,
+              "within_tap_window": false,
+              "out_first_change_ps": null,
+              "out_last_change_ps": null,
+              "clk_to_out_first_ps": null,
+              "clk_to_out_last_ps": null,
+              "out_change_count": 0,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 157000,
+              "clk_rise_ps": 157889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 1761,
+              "within_tap_window": true,
+              "out_first_change_ps": 158033,
+              "out_last_change_ps": 158069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 31,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 280,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 159000,
+              "clk_rise_ps": 159889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 3761,
+              "within_tap_window": false,
+              "out_first_change_ps": 160033,
+              "out_last_change_ps": 160069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 36,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 200,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 161000,
+              "clk_rise_ps": 161889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 5761,
+              "within_tap_window": false,
+              "out_first_change_ps": 162040,
+              "out_last_change_ps": 162063,
+              "clk_to_out_first_ps": 151,
+              "clk_to_out_last_ps": 174,
+              "out_change_count": 22,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            }
+          ],
+          "issues": []
+        },
+        "TDL3": {
+          "signals": {
+            "event_in_ibuf": "/tb_tdl_four_bank/dut/u_tdl3/event_in_IBUF",
+            "clk": "/tb_tdl_four_bank/dut/u_tdl3/CLK",
+            "taps_raw": "/tb_tdl_four_bank/dut/u_tdl3/taps_raw",
+            "out": "/tb_tdl_four_bank/dut/sum3/out",
+            "tap_regs": "/tb_tdl_four_bank/dut/u_tdl3/tap_regs"
+          },
+          "out_matches_tap_regs": true,
+          "edges_ps": {
+            "event_in_ibuf_rise": 155014,
+            "tap0_rise": 156128,
+            "tap479_rise": 159352
+          },
+          "delays_ps": {
+            "event_to_ibuf": 1014,
+            "ibuf_to_tap0": 1114,
+            "tap0_to_tap479": 3224,
+            "sample_clk_to_clk_median": 889.0,
+            "first_changing_capture_clk_to_out_first": 144,
+            "first_changing_capture_clk_to_out_last": 180
+          },
+          "first_changing_capture_clk_ps": 157889,
+          "sampling_count_between_taps": 1,
+          "out_change_count_between_taps": 31,
+          "out_unknown_change_count_between_taps": 0,
+          "captures": [
+            {
+              "sample_clk_rise_ps": 155000,
+              "clk_rise_ps": 155889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": -239,
+              "within_tap_window": false,
+              "out_first_change_ps": null,
+              "out_last_change_ps": null,
+              "clk_to_out_first_ps": null,
+              "clk_to_out_last_ps": null,
+              "out_change_count": 0,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 157000,
+              "clk_rise_ps": 157889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 1761,
+              "within_tap_window": true,
+              "out_first_change_ps": 158033,
+              "out_last_change_ps": 158069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 31,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 280,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            },
+            {
+              "sample_clk_rise_ps": 159000,
+              "clk_rise_ps": 159889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 3761,
+              "within_tap_window": false,
+              "out_first_change_ps": 160033,
+              "out_last_change_ps": 160069,
+              "clk_to_out_first_ps": 144,
+              "clk_to_out_last_ps": 180,
+              "out_change_count": 36,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 200,
+                "unknown_bits": 0,
+                "thermometer_like": false
+              }
+            },
+            {
+              "sample_clk_rise_ps": 161000,
+              "clk_rise_ps": 161889,
+              "sample_clk_to_clk_ps": 889,
+              "clk_minus_tap0_ps": 5761,
+              "within_tap_window": false,
+              "out_first_change_ps": 162040,
+              "out_last_change_ps": 162063,
+              "clk_to_out_first_ps": 151,
+              "clk_to_out_last_ps": 174,
+              "out_change_count": 22,
+              "out_unknown_change_count": 0,
+              "out_after_settle": {
+                "ones": 0,
+                "unknown_bits": 0,
+                "thermometer_like": true
+              }
+            }
+          ],
+          "issues": []
+        }
+      }
+    }
+  ]
+}
