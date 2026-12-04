@@ -1,0 +1,13 @@
+/.Xil/
+/build/
+/PulseGenerator.cache/
+/PulseGenerator.gen/
+/PulseGenerator.hw/
+/PulseGenerator.ip_user_files/
+/PulseGenerator.runs/
+/PulseGenerator.sim/
+/*.jou
+/*.log
+/usage_statistics_webtalk.*
+/PulseGenerator.srcs/**/ui/
+/PulseGenerator.srcs/**/*.bda
