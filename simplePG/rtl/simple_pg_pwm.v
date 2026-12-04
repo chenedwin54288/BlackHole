@@ -1,6 +1,9 @@
 `timescale 1ns/1ps
 
-module simple_pg_pwm (
+module simple_pg_pwm #(
+    parameter PULSE_WIDTH = 5,
+    parameter PULSE_PERIOD = 100
+)(
     input  wire clk,
     input  wire rstn,
     output wire pulse
@@ -10,8 +13,8 @@ module simple_pg_pwm (
     axi_pwm_gen_1 pwm_channel (
         .clk               (clk),
         .rstn              (rstn),
-        .pulse_width       (32'd5),
-        .pulse_period      (32'd100),
+        .pulse_width       (PULSE_WIDTH),
+        .pulse_period      (PULSE_PERIOD),
         .load_config       (1'b0),
 
         

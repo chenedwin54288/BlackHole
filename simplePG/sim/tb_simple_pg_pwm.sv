@@ -1,8 +1,9 @@
 `timescale 1ns/1ps
 
 module tb_simple_pg_pwm;
-    localparam int EXPECTED_WIDTH_NS = 50;
-    localparam int EXPECTED_PERIOD_NS = 1000;
+    localparam int EXPECTED_WIDTH_NS = 40;
+    localparam int EXPECTED_PERIOD_NS = 100;
+    localparam int CLOCK_PERIOD_NS = 10;
 
     logic clk = 1'b0;
     logic rstn = 1'b0;
@@ -12,12 +13,16 @@ module tb_simple_pg_pwm;
     realtime width_ns;
     realtime period_ns;
 
-    simple_pg_pwm dut (
+    simple_pg_pwm #(
+        .PULSE_WIDTH (EXPECTED_WIDTH_NS / CLOCK_PERIOD_NS),
+        .PULSE_PERIOD (EXPECTED_PERIOD_NS / CLOCK_PERIOD_NS)
+    ) dut (
         .clk   (clk),
         .rstn  (rstn),
         .pulse (pulse)
     );
 
+    // clock is 100 MHz -> 10ns period
     always #5 clk = ~clk;
 
     initial begin
