@@ -3,69 +3,45 @@
    <wave_state>
    </wave_state>
    <db_ref_list>
-      <db_ref path="tb_simple_pg_pwm_behav.wdb" id="1">
+      <db_ref path="tb_simple_pg_output_behav.wdb" id="1">
          <top_modules>
             <top_module name="glbl" />
-            <top_module name="tb_simple_pg_pwm" />
+            <top_module name="tb_simple_pg_output" />
          </top_modules>
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="5470fs"></ZoomStartTime>
-      <ZoomEndTime time="102067fs"></ZoomEndTime>
-      <Cursor1Time time="1000000fs"></Cursor1Time>
+      <ZoomStartTime time="987133fs"></ZoomStartTime>
+      <ZoomEndTime time="1220201fs"></ZoomEndTime>
+      <Cursor1Time time="12155324fs"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="533"></NameColumnWidth>
-      <ValueColumnWidth column_width="259"></ValueColumnWidth>
+      <ValueColumnWidth column_width="254"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="12" />
-   <wvobject fp_name="/tb_simple_pg_pwm/clk" type="logic">
-      <obj_property name="ElementShortName">clk</obj_property>
-      <obj_property name="ObjectShortName">clk</obj_property>
+   <WVObjectSize size="6" />
+   <wvobject fp_name="/tb_simple_pg_output/dut/clk100" type="logic">
+      <obj_property name="ElementShortName">clk100</obj_property>
+      <obj_property name="ObjectShortName">clk100</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/rstn" type="logic">
-      <obj_property name="ElementShortName">rstn</obj_property>
-      <obj_property name="ObjectShortName">rstn</obj_property>
+   <wvobject fp_name="/tb_simple_pg_output/dut/pl_resetn" type="logic">
+      <obj_property name="ElementShortName">pl_resetn</obj_property>
+      <obj_property name="ObjectShortName">pl_resetn</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/pulse" type="logic">
+   <wvobject fp_name="/tb_simple_pg_output/dut/pwm/pulse" type="logic">
       <obj_property name="ElementShortName">pulse</obj_property>
       <obj_property name="ObjectShortName">pulse</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/rising_edge_ns" type="other">
-      <obj_property name="ElementShortName">rising_edge_ns</obj_property>
-      <obj_property name="ObjectShortName">rising_edge_ns</obj_property>
+   <wvobject fp_name="/tb_simple_pg_output/dut/pulse_ddr" type="logic">
+      <obj_property name="ElementShortName">pulse_ddr</obj_property>
+      <obj_property name="ObjectShortName">pulse_ddr</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/width_ns" type="other">
-      <obj_property name="ElementShortName">width_ns</obj_property>
-      <obj_property name="ObjectShortName">width_ns</obj_property>
+   <wvobject fp_name="/tb_simple_pg_output/dut/pulse_delayed" type="logic">
+      <obj_property name="ElementShortName">pulse_delayed</obj_property>
+      <obj_property name="ObjectShortName">pulse_delayed</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/period_ns" type="other">
-      <obj_property name="ElementShortName">period_ns</obj_property>
-      <obj_property name="ObjectShortName">period_ns</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/EXPECTED_WIDTH_NS" type="array">
-      <obj_property name="ElementShortName">EXPECTED_WIDTH_NS[31:0]</obj_property>
-      <obj_property name="ObjectShortName">EXPECTED_WIDTH_NS[31:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/EXPECTED_PERIOD_NS" type="array">
-      <obj_property name="ElementShortName">EXPECTED_PERIOD_NS[31:0]</obj_property>
-      <obj_property name="ObjectShortName">EXPECTED_PERIOD_NS[31:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/dut/pwm_channel/run_sm" type="logic">
-      <obj_property name="ElementShortName">run_sm</obj_property>
-      <obj_property name="ObjectShortName">run_sm</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/dut/pwm_channel/pulse_period_cnt" type="array">
-      <obj_property name="ElementShortName">pulse_period_cnt[31:0]</obj_property>
-      <obj_property name="ObjectShortName">pulse_period_cnt[31:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/dut/pwm_channel/pulse_start" type="logic">
-      <obj_property name="ElementShortName">pulse_start</obj_property>
-      <obj_property name="ObjectShortName">pulse_start</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_pwm/dut/pwm_channel/pulse_stop" type="logic">
-      <obj_property name="ElementShortName">pulse_stop</obj_property>
-      <obj_property name="ObjectShortName">pulse_stop</obj_property>
+   <wvobject fp_name="/tb_simple_pg_output/dut/pulse_out" type="logic">
+      <obj_property name="ElementShortName">pulse_out</obj_property>
+      <obj_property name="ObjectShortName">pulse_out</obj_property>
    </wvobject>
 </wave_config>

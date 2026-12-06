@@ -44,9 +44,51 @@ module simple_pg_output (
         .Q  (pulse_ddr)
     );
 
+    // Programmable output delay (Stage 4).
+    // Parameter values and tie-offs follow the UltraScale+ ODELAYE3 branch of
+    // ADI ad_data_out.v (commit 7e84c25), with these differences:
+    //   - DELAY_VALUE = TAPS instead of 0, so the fixed tap value is applied
+    //     at configuration without a LOAD pulse (LOAD control is Stage 6).
+    //   - REFCLK_FREQUENCY = 300.0: ADI's comment requires the 300 MHz default
+    //     in COUNT mode (ADI's parameter default of 200 is rejected by the
+    //     Vivado 2020.2 ULTRASCALE_PLUS simulation model).
+    //   - CLK = clk100 (ADI: up_clk); EN_VTC tied low (ADI: register that is
+    //     always 0 in COUNT mode).
+    // No IDELAYCTRL: ADI's notes state it must not be used in COUNT mode.
+    localparam [8:0] TAPS = 9'd20;
+
+    wire       pulse_delayed;
+    wire [8:0] applied_taps;   // CNTVALUEOUT, observed by the testbench
+
+    ODELAYE3 #(
+        .CASCADE          ("NONE"),
+        .DELAY_FORMAT     ("COUNT"),
+        .DELAY_TYPE       ("VAR_LOAD"),
+        .DELAY_VALUE      (TAPS),
+        .IS_CLK_INVERTED  (1'b0),
+        .IS_RST_INVERTED  (1'b0),
+        .REFCLK_FREQUENCY (300.0),
+        .SIM_DEVICE       ("ULTRASCALE_PLUS"),
+        .UPDATE_MODE      ("ASYNC")
+    ) output_delay (
+        .CASC_RETURN (1'b0),
+        .CASC_IN     (1'b0),
+        .CASC_OUT    (),
+        .CE          (1'b0),
+        .CLK         (clk100),
+        .INC         (1'b0),
+        .LOAD        (1'b0),
+        .CNTVALUEIN  (TAPS),
+        .CNTVALUEOUT (applied_taps),
+        .ODATAIN     (pulse_ddr),
+        .DATAOUT     (pulse_delayed),
+        .RST         (1'b0),
+        .EN_VTC      (1'b0)
+    );
+
     // drive an electrical signal from the internal FPGA logic onto a physical FPGA pin
     OBUF output_buffer (
-        .I (pulse_ddr),
+        .I (pulse_delayed),
         .O (pulse_out)
     );
 
