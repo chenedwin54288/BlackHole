@@ -38,6 +38,8 @@ module simple_pg_output #(
         .clk          (clk100),
         .rst          (~reset_release[1]),
         .pulse        (pulse),
+        .load         (1'b0),           // fixed tap value
+        .cntvaluein   (REF_TAPS),
         .pin          (ref_out),
         .applied_taps (ref_applied_taps)
     );
@@ -46,6 +48,8 @@ module simple_pg_output #(
         .clk          (clk100),
         .rst          (~reset_release[1]),
         .pulse        (pulse),
+        .load         (1'b0),           // Stage 6B: driven by simple_pg_load_ctrl
+        .cntvaluein   (DELAYED_TAPS),
         .pin          (delayed_out),
         .applied_taps (delayed_applied_taps)
     );

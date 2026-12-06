@@ -14,6 +14,7 @@ proc add_once {fileset path} {
 add_once sources_1 [file join $root third_party/adi_hdl/library/axi_pwm_gen/axi_pwm_gen_1.v]
 add_once sources_1 [file join $root rtl/simple_pg_pwm.v]
 add_once sources_1 [file join $root rtl/simple_pg_channel.v]
+add_once sources_1 [file join $root rtl/simple_pg_load_ctrl.v]
 add_once sources_1 [file join $root rtl/simple_pg_output.v]
 
 # Constraints
@@ -22,6 +23,7 @@ add_once constrs_1 [file join $root constraints/ultra96v2_pins.xdc]
 # Simulation sources. Change the simulation top to tb_simple_pg_pwm for the Stage 1 testbench.
 add_once sim_1 [file join $root sim/tb_simple_pg_pwm.sv]
 add_once sim_1 [file join $root sim/tb_simple_pg_output.sv]
+add_once sim_1 [file join $root sim/tb_simple_pg_load_ctrl.sv]
 set_property top tb_simple_pg_output [get_filesets sim_1]
 set_property top_lib xil_defaultlib [get_filesets sim_1]
 set_property xsim.view {} [get_filesets sim_1]

@@ -9,6 +9,8 @@ module simple_pg_channel #(
     input  wire       clk,          // same clock as the PWM
     input  wire       rst,          // active-high reset for ODDRE1
     input  wire       pulse,        // PWM output (fabric register)
+    input  wire       load,         // ODELAYE3 LOAD (Stage 6A: from simple_pg_load_ctrl)
+    input  wire [8:0] cntvaluein,   // ODELAYE3 CNTVALUEIN
     output wire       pin,          // to the FPGA pad
     output wire [8:0] applied_taps  // ODELAYE3 CNTVALUEOUT
 );
@@ -36,8 +38,8 @@ module simple_pg_channel #(
     // Programmable output delay (Stage 4).
     // Parameter values and tie-offs follow the UltraScale+ ODELAYE3 branch of
     // ADI ad_data_out.v (commit 7e84c25), with these differences:
-    //   - DELAY_VALUE = TAPS instead of 0, so the fixed tap value is applied
-    //     at configuration without a LOAD pulse (LOAD control is Stage 6).
+    //   - DELAY_VALUE = TAPS instead of 0, so the tap value after configuration
+    //     is TAPS without a LOAD pulse. LOAD/CNTVALUEIN change it at runtime.
     //   - REFCLK_FREQUENCY = 300.0: ADI's comment requires the 300 MHz default
     //     in COUNT mode (ADI's parameter default of 200 is rejected by the
     //     Vivado 2020.2 ULTRASCALE_PLUS simulation model).
@@ -63,8 +65,8 @@ module simple_pg_channel #(
         .CE          (1'b0),
         .CLK         (clk),
         .INC         (1'b0),
-        .LOAD        (1'b0),
-        .CNTVALUEIN  (TAPS),
+        .LOAD        (load),
+        .CNTVALUEIN  (cntvaluein),
         .CNTVALUEOUT (applied_taps),
         .ODATAIN     (pulse_ddr),
         .DATAOUT     (pulse_delayed),

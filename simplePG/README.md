@@ -276,6 +276,83 @@ A single measurement of an 80 ps-scale difference is limited by the scope's samp
 
 In the Vivado 2020.2 model, the result is exact: 144 ps (0 taps) and 224 ps (20 taps) from ODDRE1 to pin, so the relative rising and falling delays are both **80 ps** and the skew is 0. The model doesn't simulate clock skew, PCB traces or a different delay for rising and falling edges. The hardware will differ.
 
+### Stage 6A: ODELAYE3 load controller
+
+#### Purpose
+
+In Stage 6 the delayed channel gets a runtime tap setting. Software on the PS (Stage 6C) will write it through AXI GPIO (Stage 6B). Stage 6A builds and simulates the part that actually talks to the ODELAYE3, without any AXI. The interface is the same as the one planned for VIO:
+
+| Signal | Dir | Width | Meaning |
+|---|---|---|---|
+| `requested_taps` | in | 5 | Target tap value (0 to 31, ADI's 5-bit interface) |
+| `load_request` | in | 1 | A 0 → 1 change starts one update |
+| `applied_taps` | out | 5 | `CNTVALUEOUT[4:0]` of the delayed ODELAYE3 |
+| `reset` | in | 1 | Active-high, synchronous. Stops any update in progress |
+
+Plus the connection to the channel: `pulse` (in), `cntvalueout[8:0]` (in), `load` and `cntvaluein[8:0]` (out).
+
+#### The documented loading procedure (UG571 v1.16, "VAR_LOAD Mode", COUNT)
+
+1. Keep `EN_VTC` Low. In COUNT mode there is no `IDELAYCTRL` and no VT compensation.
+2. Read `CNTVALUEOUT` (current value, Org_Val).
+3. Check whether an update is needed.
+4. Calculate the new value. Move from Org_Val towards the target **by at most 8 taps per load**, "for glitchless transition. Jumps higher than 8 taps might result in the delay line jump causing data to glitch. For outputs the glitch can corrupt the serialization."
+5. Put the value on `CNTVALUEIN[8:0]`.
+6. Wait at least one clock cycle, then pulse `LOAD` High for **one** clock cycle.
+7. For further updates, wait **at least four clock cycles**, and repeat from step 5.
+
+UG571 also says `UPDATE_MODE = ASYNC` updates the delay "independent of the data". It does not wait for a data edge.
+
+The text above is quoted from UG571 v1.16, as saved in the earlier Codex session log. I have not been able to open the PDF directly.
+
+#### What the controller adds on top: the quiet window
+
+With `ASYNC`, the new tap value takes effect at the clock edge that samples `LOAD`. If a pulse edge is inside the delay line at that moment, it could come out at a wrong time. The steps of at most 8 taps are meant to keep the output glitch-free in exactly that case. This design adds a second precaution, because a measurement pulse that is shifted by a few taps by an update would be wrong without any visible glitch:
+
+- The controller detects the falling edge of the PWM `pulse` and counts clock cycles from there (`window_cnt`).
+- A step may only start while `window_cnt ≤ WINDOW_CYCLES − 7` (default 64 − 7 = 57). A step takes 7 cycles: CHECK, CNTVALUEIN setup, LOAD, 4 settle cycles. If the update has steps left when the window closes, it continues after the next falling edge.
+- The pulse is low for 95 cycles. Every `LOAD` is therefore at least ~30 ns after the last edge and more than 30 cycles before the next rising edge. No edge is ever in the delay line during a change, so every pulse is delayed by exactly one tap value.
+
+The PWM does not need to be paused.
+
+#### State machine
+
+```text
+           load_request 0→1
+  ┌──────┐ (target ← requested_taps) ┌───────┐ window_open ┌──────┐   ┌──────────┐
+  │ IDLE ├──────────────────────────►│ CHECK ├──────────►│ LOAD ├──►│ SETTLE×4 │
+  └──────┘◄──────────────────────────┤       │ CNTVALUEIN│ LOAD │   │ LOAD = 0 │
+           CNTVALUEOUT == target     └───────┘ ← next    └──────┘   └────┬─────┘
+                                          ▲     (≤ 8 taps)                │
+                                          └───────────────────────────────┘
+```
+
+- **CHECK** reads `cntvalueout` (UG571 steps 2 and 3). If it equals the target, the update is finished. Otherwise, inside the window, it computes the next value (at most 8 taps away) and drives it on `cntvaluein`.
+- **LOAD** sets `load` high. `cntvaluein` has then been stable for one cycle (step 6). The ODELAYE3 samples `LOAD` at the next clock edge.
+- **SETTLE** sets `load` low and waits 4 cycles (step 7), then returns to CHECK, which reads the new `CNTVALUEOUT`.
+
+Example, 31 → 0 taps: four loads, 31 → 23 → 15 → 7 → 0, each 60 ns apart, all inside one quiet window.
+
+#### Preventing repeated loads
+
+- An update starts only on a **0 → 1 change** of `load_request` (`load_rise = load_request & ~load_request_d`). Holding it high does nothing more, even if `requested_taps` changes meanwhile. To issue another update, write 0 and then 1.
+- `target` is captured at the 0 → 1 change, so changing `requested_taps` during an update has no effect on that update.
+- During `reset`, `load_request_d` is held at 1. A `load_request` that is still high when reset is released is therefore not treated as a new request.
+- A request equal to the current value issues no `LOAD` (UG571 step 3).
+
+#### Reset
+
+`reset` returns the controller to IDLE with `load = 0`. It does **not** touch the ODELAYE3: its `RST` stays tied to 0, as in ADI, so the delay line keeps the tap value it has. If reset interrupts a multi-step update, the delay stays at the last loaded step. `applied_taps` always shows the true value.
+
+#### Assumptions
+
+- All inputs are synchronous to `clk`. In Stage 6B, AXI GPIO runs on the same 100 MHz clock, so no synchronizers are needed.
+- PWM low time > `WINDOW_CYCLES` + 2 cycles. This is true for period 100 and width 5. If the PWM settings change later, `WINDOW_CYCLES` must be checked.
+
+#### Status
+
+The controller is not connected in the design yet. `delayed_channel` still has `load = 0` and `cntvaluein = DELAYED_TAPS`. Stage 6B connects it. The only change to the existing datapath is that `simple_pg_channel` now has `load` and `cntvaluein` ports instead of internal constants. The Stage 5 testbench still passes unchanged.
+
 ## Vivado project
 
 Everything is in `simplePG.xpr`:
@@ -296,6 +373,23 @@ cd simplePG
 ### What to commit
 
 Commit `simplePG.xpr`, `simplePG.srcs/` (`.bd`, `.bda`, `.xci`, `system_wrapper.v`), `rtl/`, `sim/`, `constraints/`, `scripts/`, `third_party/`. Vivado regenerates `simplePG.gen/`, `.runs/`, `.cache/`, `.sim/`, `.hw/` and `.ip_user_files/`, and these are ignored by the repository `.gitignore`. After a fresh clone, Vivado regenerates the block design outputs the first time you run synthesis.
+
+## Stage 6A: reproduce
+
+Files: `rtl/simple_pg_load_ctrl.v` (new), `sim/tb_simple_pg_load_ctrl.sv` (new), and `rtl/simple_pg_channel.v` (`load`/`cntvaluein` ports).
+
+1. Close the project and run `scripts/setup_project.tcl` once. It adds the two new files to `simplePG.xpr`.
+2. Open `simplePG.xpr`. In **Simulation Sources**, right-click `tb_simple_pg_load_ctrl` → **Set as Top**. Set the simulation run time to 30 µs, or use **Run All**.
+3. **Run Behavioral Simulation**. Add `pulse`, `dut/state`, `dut/window_cnt`, `dut/target`, `cntvaluein`, `load`, `delayed_cntvalueout`, `ref_out` and `delayed_out` to the waveform. Zoom in around 7.4 µs to see the 31 → 0 update in four loads.
+
+The Tcl console should print `PASS: all Stage 6A checks`. The testbench uses the real PWM, the two real channels and the Vivado ODELAYE3 model. It checks:
+
+- After configuration, `applied_taps` = 20 (`DELAY_VALUE`).
+- Requests 23, 31, 0 and 17 give exactly 1, 1, 4 and 3 loads. `applied_taps` reaches each value.
+- For every `LOAD`: one cycle long, `CNTVALUEIN` stable one cycle before, step of at most 8 taps, at least 4 cycles after the previous `LOAD`, while the pulse is low, and at least 20 ns away from any pulse edge on the delayed path.
+- Holding `load_request` high for 3 PWM periods (while changing `requested_taps`) gives no further load. A request equal to the current value gives no load.
+- Reset during a multi-step update stops it (17 → 9, the rest not done). A `load_request` held high through reset does not restart it.
+- Every delayed pulse (23 in total) is 50 ns wide, and its rising edge follows `ref_out` by exactly the model delay of the tap value at that time.
 
 ## Stage 5: reproduce
 
