@@ -1,20 +1,24 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x30CE098830CE0988",
+      "boundary_crc": "0xE8B1DA60E8B1DA60",
       "device": "xczu3eg-sbva484-1-i",
       "gen_directory": "../../../../simplePG.gen/sources_1/bd/system",
       "name": "system",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
       "synth_flow_mode": "None",
-      "tool_version": "2020.2"
+      "tool_version": "2020.2",
+      "validated": "true"
     },
     "design_tree": {
       "ps": "",
       "output_path": ""
     },
     "ports": {
-      "pulse_out": {
+      "ref_out": {
+        "direction": "O"
+      },
+      "delayed_out": {
         "direction": "O"
       }
     },
@@ -1260,7 +1264,21 @@
         },
         "ports": {
           "clk100": {
-            "direction": "I"
+            "direction": "I",
+            "parameters": {
+              "FREQ_HZ": {
+                "value": "100000000",
+                "value_src": "user_prop"
+              },
+              "PHASE": {
+                "value": "0.000",
+                "value_src": "default_prop"
+              },
+              "CLK_DOMAIN": {
+                "value": "system_ps_0_pl_clk0",
+                "value_src": "default_prop"
+              }
+            }
           },
           "pl_resetn": {
             "type": "rst",
@@ -1272,7 +1290,10 @@
               }
             }
           },
-          "pulse_out": {
+          "ref_out": {
+            "direction": "O"
+          },
+          "delayed_out": {
             "direction": "O"
           }
         }
@@ -1291,10 +1312,16 @@
           "output_path/pl_resetn"
         ]
       },
-      "output_path_pulse_out": {
+      "output_path_ref_out": {
         "ports": [
-          "output_path/pulse_out",
-          "pulse_out"
+          "output_path/ref_out",
+          "ref_out"
+        ]
+      },
+      "output_path_delayed_out": {
+        "ports": [
+          "output_path/delayed_out",
+          "delayed_out"
         ]
       }
     }

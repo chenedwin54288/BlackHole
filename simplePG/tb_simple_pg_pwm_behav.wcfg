@@ -11,15 +11,15 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="987133fs"></ZoomStartTime>
-      <ZoomEndTime time="1220201fs"></ZoomEndTime>
-      <Cursor1Time time="12155324fs"></Cursor1Time>
+      <ZoomStartTime time="1042212fs"></ZoomStartTime>
+      <ZoomEndTime time="1053181fs"></ZoomEndTime>
+      <Cursor1Time time="1045324fs"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="533"></NameColumnWidth>
       <ValueColumnWidth column_width="254"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="6" />
+   <WVObjectSize size="7" />
    <wvobject fp_name="/tb_simple_pg_output/dut/clk100" type="logic">
       <obj_property name="ElementShortName">clk100</obj_property>
       <obj_property name="ObjectShortName">clk100</obj_property>
@@ -35,6 +35,10 @@
    <wvobject fp_name="/tb_simple_pg_output/dut/pulse_ddr" type="logic">
       <obj_property name="ElementShortName">pulse_ddr</obj_property>
       <obj_property name="ObjectShortName">pulse_ddr</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_simple_pg_output/dut/applied_taps" type="array">
+      <obj_property name="ElementShortName">applied_taps[8:0]</obj_property>
+      <obj_property name="ObjectShortName">applied_taps[8:0]</obj_property>
    </wvobject>
    <wvobject fp_name="/tb_simple_pg_output/dut/pulse_delayed" type="logic">
       <obj_property name="ElementShortName">pulse_delayed</obj_property>

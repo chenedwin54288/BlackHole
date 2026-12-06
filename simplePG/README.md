@@ -211,6 +211,71 @@ The `output_delay` instance uses the same primitive, the same parameter values a
 
 Not verified: I could not open AMD's UG571 or UG974 online (the pages need JavaScript). The statements above come from ADI's comments, the Vivado 2020.2 simulation model and instantiation template, and the Stage 4 build. Check them against UG571, chapter "IDELAYE3/ODELAYE3", when you have the PDF.
 
+### Two identical output channels
+
+#### Structure
+
+```text
+                        ┌─ ref_channel     (TAPS = 0)  ─ ODDRE1 → ODELAYE3 → OBUF ─► ref_out     N5 / J4-8
+clk100 ─► PWM ─ pulse ──┤
+                        └─ delayed_channel (TAPS = 20) ─ ODDRE1 → ODELAYE3 → OBUF ─► delayed_out M2 / J4-14
+```
+
+`rtl/simple_pg_channel.v` contains one complete output path (the Stage 4 code moved into its own module). `rtl/simple_pg_output.v` instantiates it twice. The two instances share the PWM signal, the clock and the reset, and differ only in `TAPS`. The tap values are module parameters (`REF_TAPS`, `DELAYED_TAPS`). You can change them in the block design: double-click `output_path` and edit the values. No RTL edit is needed.
+
+#### Why two identical paths
+
+The scope can only measure the time between two edges. Each edge has gone through a delay made of:
+
+```text
+t_pin = t_clock_to_bitslice + t_ODDRE1 + t_ODELAY_intrinsic + taps × t_tap + t_OBUF + t_PCB + t_probe
+```
+
+Only `taps × t_tap` is the quantity of interest. All the other terms are unknown, and some of them are large (nanoseconds) compared with a tap (picoseconds). If both channels use the same primitives with the same settings, the unknown terms are almost the same in both, and they cancel when you subtract:
+
+```text
+t_delayed − t_ref = (20 − 0) × t_tap + skew
+```
+
+`skew` is the small part that does not cancel: different clock arrival at the two bitslices, different PCB trace lengths to J4, different cables and probes. It is constant, so it can be measured once and subtracted (see below).
+
+If you compared a delayed output with a completely different path, for example a fabric flip-flop driving a pin, the difference would contain the full unknown delays of that other path. That would be nanoseconds of offset that varies between builds.
+
+#### Pin choice
+
+Both pins are in HP bank 65 (1.2 V, LVCMOS12), in the same byte group, `T1L`. They are the P side of two **different** differential pairs, `CSI0_D0` and `CSI0_D1`. Avnet routes each P/N pair as a coupled pair, so using P and N of the same pair would put the two signals right next to each other along the whole trace. J4 pin 12 (ground) lies between pin 8 and pin 14. The source is the Ultra96-V2 Hardware User Guide v1.3, Tables 8 and 25.
+
+#### Fixed skew in Vivado's timing model
+
+`report_datasheet` on the routed design gives the clock-to-pad delay of each pin at the slow and fast process corners:
+
+| Pin | Slow corner (rise) | Fast corner (rise) |
+|---|---:|---:|
+| `ref_out` (0 taps) | 4.025 ns | 1.643 ns |
+| `delayed_out` (20 taps) | 4.112 ns | 1.693 ns |
+| Difference | 87 ps | 50 ps |
+
+These numbers are Vivado's worst-case model of the FPGA only, without the PCB. It is not clear from the report how much of the difference is tap delay and how much is clock skew between the two bitslices. They show that the skew inside the FPGA is in the tens of picoseconds, the same order as the delay being measured. That is why the skew has to be measured, not assumed.
+
+#### How to measure
+
+Connect CH1 to J4 pin 8 (`ref_out`) and CH2 to J4 pin 14 (`delayed_out`), with probe grounds on J4 pin 12 or 6. Use the same probe model and cable length on both channels. Trigger on the CH1 rising edge.
+
+| Quantity | Measurement |
+|---|---|
+| Relative rising-edge delay | Time from CH1 rising edge to CH2 rising edge, both at 50 % of the swing (0.6 V for LVCMOS12). Use the scope's *delay* or *skew* measurement with statistics on, and many acquisitions. |
+| Relative falling-edge delay | The same, between the falling edges. The rising and falling values can differ, because the output driver pulls up and pulls down through different transistors. |
+| Pulse width | CH1 and CH2 *positive width* at 50 %. Both should be 50 ns. A difference between them equals (falling delay − rising delay). |
+| Fixed channel-to-channel skew | Rebuild with `DELAYED_TAPS = 0` (both channels at 0 taps) and measure the rising-edge delay again. This value is the skew. Also swap the two probes between the channels and repeat: the true skew stays the same, and any change comes from the probes and cables. |
+
+Then: tap delay contribution = (delay measured at 20 taps) − (skew measured at 0/0 taps). **Do not assume that 0 taps means 0 delay, or that the two channels are equal at 0 taps.**
+
+A single measurement of an 80 ps-scale difference is limited by the scope's sample rate, bandwidth and jitter. Use averaging and the standard deviation of many measurements. The procedure is worked out in Stage 7.
+
+#### Simulation
+
+In the Vivado 2020.2 model, the result is exact: 144 ps (0 taps) and 224 ps (20 taps) from ODDRE1 to pin, so the relative rising and falling delays are both **80 ps** and the skew is 0. The model doesn't simulate clock skew, PCB traces or a different delay for rising and falling edges. The hardware will differ.
+
 ## Vivado project
 
 Everything is in `simplePG.xpr`:
@@ -218,47 +283,60 @@ Everything is in `simplePG.xpr`:
 | Fileset | Contents |
 |---|---|
 | Design sources | `system.bd` (Zynq PS: 100 MHz `pl_clk0`, DDR disabled, + `simple_pg_output`), top `system_wrapper`. Also `rtl/` and the ADI source. |
-| Constraints | `constraints/ultra96v2_pins.xdc`: `pulse_out` on N5 (J4 pin 8), LVCMOS12. |
-| Simulation | `sim/tb_simple_pg_output.sv` (top, Stage 3) and `sim/tb_simple_pg_pwm.sv` (Stage 1). |
+| Constraints | `constraints/ultra96v2_pins.xdc`: `ref_out` on N5 (J4 pin 8), `delayed_out` on M2 (J4 pin 14), both LVCMOS12. |
+| Simulation | `sim/tb_simple_pg_output.sv` (top, Stage 5) and `sim/tb_simple_pg_pwm.sv` (Stage 1). |
 
-The block design was created by `scripts/setup_project.tcl`. It only needs to be run again if the block design is lost. Close the project in the GUI before running it.
+The block design was created by `scripts/setup_project.tcl`. Run it again when the ports of `simple_pg_output` change (as in Stage 5) or if the block design is lost. Close the project in the GUI before running it:
+
+```powershell
+cd simplePG
+& "C:/Xilinx/Vivado/2020.2/bin/vivado.bat" -mode batch -source scripts/setup_project.tcl
+```
 
 ### What to commit
 
 Commit `simplePG.xpr`, `simplePG.srcs/` (`.bd`, `.bda`, `.xci`, `system_wrapper.v`), `rtl/`, `sim/`, `constraints/`, `scripts/`, `third_party/`. Vivado regenerates `simplePG.gen/`, `.runs/`, `.cache/`, `.sim/`, `.hw/` and `.ip_user_files/`, and these are ignored by the repository `.gitignore`. After a fresh clone, Vivado regenerates the block design outputs the first time you run synthesis.
 
-## Stage 4: reproduce
+## Stage 5: reproduce
 
-Design: `rtl/simple_pg_output.v` (PWM → `ODDRE1` with D1 = D2 = pulse → `ODELAYE3` at 20 taps → `OBUF` → pin N5).
+Design: `rtl/simple_pg_output.v`: one PWM → two `simple_pg_channel` instances (`rtl/simple_pg_channel.v`), 0 and 20 taps → `ref_out` (N5) and `delayed_out` (M2).
+
+### Update the block design
+
+The ports of `simple_pg_output` changed from `pulse_out` to `ref_out` and `delayed_out`. Close the project in the GUI and run `scripts/setup_project.tcl` once (see "Vivado project" above). It adds `simple_pg_channel.v`, refreshes the `output_path` block, replaces the `pulse_out` port with the two new ports, and regenerates `system_wrapper.v`. The two critical warnings about `pulse_out` not being found on the upgraded cell are expected.
 
 ### Simulation
 
 1. Open `simplePG.xpr`. The simulation top is `tb_simple_pg_output`. The run time is set to 20 µs.
 2. **Run Simulation → Run Behavioral Simulation.**
-3. Add `dut/pulse`, `dut/pulse_ddr`, `dut/pulse_delayed`, `dut/applied_taps`, `pulse_out`, `clk` and `pl_resetn` to the waveform. Click **Restart**, then **Run All**, then **Zoom Fit**. To see the 224 ps shift, zoom in on a rising edge of `pulse_ddr` and `pulse_delayed`.
+3. Add `dut/pulse`, `dut/ref_channel/pulse_ddr`, `ref_out`, `dut/delayed_channel/pulse_ddr`, `delayed_out`, `dut/ref_applied_taps`, `dut/delayed_applied_taps`, `clk` and `pl_resetn` to the waveform. Click **Restart**, then **Run All**, then **Zoom Fit**. Zoom in on a rising edge to see the 80 ps difference between `ref_out` and `delayed_out`.
 
-The Tcl console should print `PASS: all Stage 4 checks`. The testbench checks:
+The Tcl console should print `PASS: all Stage 5 checks`. The testbench checks:
 
-- The output is low after power-up.
-- PWM register → pin latency is one clock cycle plus model delays. It reports 10.324 ns: 10 ns of register latency, 0.1 ns from the ODDRE1 model and 0.224 ns from the ODELAYE3 model.
-- `CNTVALUEOUT` reads 20, and the ODDRE1 → pin delay is 0.224 ns, matching the model formula.
-- Three pulses each have 50 ns high time and a 1,000 ns period.
-- Asserting reset in the middle of a high pulse forces the pin low without waiting for a clock edge.
-- Pulses are correct again after reset is released.
+- Both outputs are low after power-up.
+- PWM register → `ref_out` latency is one clock cycle plus model delays (10.244 ns).
+- `CNTVALUEOUT` reads 0 (ref) and 20 (delayed). ODDRE1 → pin delay is 0.144 ns and 0.224 ns, matching the model.
+- Over several pulses, the relative rising-edge and falling-edge delays are both 0.080 ns. Both outputs have 50 ns high time and a 1,000 ns period.
+- Reset in the middle of a pulse forces both pins low immediately. Pulses are correct again after reset is released.
 
 To run the Stage 1 testbench instead, right-click `tb_simple_pg_pwm` in **Simulation Sources** and choose **Set as Top**.
 
 ### Bitstream
 
-Vivado marks the `output_path` block as out of date after `simple_pg_output.v` changes. Accept **Refresh Changed Modules** (or run `update_module_reference [get_ips system_output_path_0]`), then click **Generate Bitstream**. The results are:
+Click **Generate Bitstream**. The results are:
 
 - Bitstream: `simplePG.runs/impl_1/system_wrapper.bit`.
 - PS initialization script for JTAG programming: `simplePG.gen/sources_1/bd/system/ip/system_ps_0/psu_init.tcl`.
 
-To check placement, use **Open Implemented Design**. Search for `output_register` (`OSERDESE3`), `output_delay` (`ODELAYE3`) and `output_buffer` (`OBUF`). The first two should be at `BITSLICE_RX_TX_X0Y67` and the third at `IOB_X2Y67` (pin N5). In the cell properties of `output_delay`, check `DELAY_FORMAT = COUNT`, `DELAY_TYPE = VAR_LOAD`, `DELAY_VALUE = 20` and `UPDATE_MODE = ASYNC`.
+To check placement, use **Open Implemented Design** and search for `output_register`, `output_delay` and `output_buffer`. You should find:
 
-`report_methodology` gives one warning, TIMING-18 (no output delay on `pulse_out`). This is expected. The pin is not timed against an external device, and the measurement compares two pins relative to each other.
+| Channel | OSERDESE3 / ODELAYE3 | OBUF | Pin |
+|---|---|---|---|
+| `ref_channel` | `BITSLICE_RX_TX_X0Y67` | `IOB_X2Y67` | N5 |
+| `delayed_channel` | `BITSLICE_RX_TX_X0Y69` | `IOB_X2Y69` | M2 |
+
+`DELAY_VALUE` should be 0 and 20. `report_methodology` gives TIMING-18 (no output delay) for the two outputs. This is expected, as in Stage 4. To get the clock-to-pad table above, run `report_datasheet` on the implemented design.
 
 ### Hardware check (when the board is available)
 
-The expected scope result is again a 1 MHz pulse train with 50 ns pulses on J4 pin 8, with ground on J4 pin 12. The extra delay from 20 taps is far below what a single channel can show without a reference edge. It becomes measurable in Stage 5.
+See "How to measure" above. Expected: two 1 MHz, 50 ns pulse trains. The delayed channel is later by the 20-tap delay plus the fixed skew. Neither value is known yet.

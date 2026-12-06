@@ -13,6 +13,7 @@ proc add_once {fileset path} {
 # Design sources
 add_once sources_1 [file join $root third_party/adi_hdl/library/axi_pwm_gen/axi_pwm_gen_1.v]
 add_once sources_1 [file join $root rtl/simple_pg_pwm.v]
+add_once sources_1 [file join $root rtl/simple_pg_channel.v]
 add_once sources_1 [file join $root rtl/simple_pg_output.v]
 
 # Constraints
@@ -52,8 +53,19 @@ if {[llength [get_bd_cells -quiet output_path]] == 0} {
     create_bd_cell -type module -reference simple_pg_output output_path
     connect_bd_net [get_bd_pins ps/pl_clk0] [get_bd_pins output_path/clk100]
     connect_bd_net [get_bd_pins ps/pl_resetn0] [get_bd_pins output_path/pl_resetn]
-    create_bd_port -dir O pulse_out
-    connect_bd_net [get_bd_pins output_path/pulse_out] [get_bd_ports pulse_out]
+} else {
+    # Pick up port changes in simple_pg_output.v.
+    update_module_reference [get_ips -quiet system_output_path_0]
+}
+# Stage 2-4 had a single port pulse_out. Stage 5 has ref_out and delayed_out.
+if {[llength [get_bd_ports -quiet pulse_out]] != 0} {
+    delete_bd_objs [get_bd_nets -quiet -of_objects [get_bd_ports pulse_out]] [get_bd_ports pulse_out]
+}
+foreach port {ref_out delayed_out} {
+    if {[llength [get_bd_ports -quiet $port]] == 0} {
+        create_bd_port -dir O $port
+        connect_bd_net [get_bd_pins output_path/$port] [get_bd_ports $port]
+    }
 }
 validate_bd_design
 save_bd_design
@@ -62,9 +74,8 @@ set_property synth_checkpoint_mode None $bd
 generate_target all $bd
 
 # The wrapper is imported into simplePG.srcs so it is committed with the project.
-if {[llength [get_files -quiet */${system}_wrapper.v]] == 0} {
-    make_wrapper -files $bd -top -import
-}
+# It is regenerated every time so that it matches the block design ports.
+make_wrapper -files $bd -top -import -force
 set_property top ${system}_wrapper [get_filesets sources_1]
 update_compile_order -fileset sources_1
 update_compile_order -fileset sim_1
