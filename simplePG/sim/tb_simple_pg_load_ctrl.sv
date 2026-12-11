@@ -166,11 +166,16 @@ module tb_simple_pg_load_ctrl;
         if (checked_pulses < 20) $fatal(1, "Only %0d pulses checked", checked_pulses);
         $display("PASS: %0d delayed pulses checked, all 50 ns wide with the expected relative delay", checked_pulses);
         $display("PASS: all Stage 6A checks");
+        done = 1;
         $finish;
     end
 
+    // XSim in Vivado can continue past $finish (e.g. a second "run all"),
+    // so only report a timeout if the checks never completed.
+    bit done = 0;
     initial begin
-        #200000;
-        $fatal(1, "Timeout");
+        #50000;
+        if (!done) $fatal(1, "Timeout");
+        else       $finish;
     end
 endmodule

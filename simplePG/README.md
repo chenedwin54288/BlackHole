@@ -351,7 +351,98 @@ Example, 31 → 0 taps: four loads, 31 → 23 → 15 → 7 → 0, each 60 ns apa
 
 #### Status
 
-The controller is not connected in the design yet. `delayed_channel` still has `load = 0` and `cntvaluein = DELAYED_TAPS`. Stage 6B connects it. The only change to the existing datapath is that `simple_pg_channel` now has `load` and `cntvaluein` ports instead of internal constants. The Stage 5 testbench still passes unchanged.
+In Stage 6A the controller was not connected yet. Stage 6B connects it (see below). The only change to the existing datapath is that `simple_pg_channel` now has `load` and `cntvaluein` ports instead of internal constants. The Stage 5 testbench still passes unchanged.
+
+### Stage 6B: AXI GPIO integration
+
+#### Purpose
+
+The Zynq PS gets read and write access to the 6A load controller, so that software (Stage 6C) can set and read the tap value of the delayed channel. The PWM and both output datapaths are unchanged. The only RTL change is in `simple_pg_output.v`: it instantiates `simple_pg_load_ctrl` and connects it to `delayed_channel`, and it gets the four control ports.
+
+#### Block diagram
+
+```text
+ Zynq PS (ps)                               PL, everything on pl_clk0 = 100 MHz
+ ┌────────────────┐ AXI4 32-bit ┌──────────────────┐ AXI4-Lite ┌──────────────┐ ch1 [6:0] ┌─ gpio_requested_taps [4:0] ─► requested_taps
+ │ M_AXI_HPM0_FPD ├────────────►│ ps8_0_axi_periph ├──────────►│ axi_gpio_0   ├──────────►├─ gpio_load_request   [5]   ─► load_request
+ │                │             │ AXI Interconnect │           │              │           └─ gpio_reset          [6]   ─► reset
+ │ pl_clk0 ───────┼──► all clocks                  │           │              │ ch2 [4:0]                                     │
+ │ pl_resetn0 ──┐ │             └────────▲─────────┘           └──────▲───────┘◄──────────────────────────────── applied_taps ┤
+ └──────────────┼─┘                      │ interconnect_aresetn       │ peripheral_aresetn              output_path (simple_pg_output)
+                └──► rst_ps8_0_100M (Processor System Reset) ─────────┘                                   ref_out ─► N5, delayed_out ─► M2
+                └──────────────────────────────────────────────────────────────────────────────────► output_path/pl_resetn
+```
+
+#### New Vivado IP blocks
+
+| Cell | IP | What it does here |
+|---|---|---|
+| `ps` (changed) | Zynq UltraScale+ MPSoC | `PSU__USE__M_AXI_GP0 = 1` turns on **M_AXI_HPM0_FPD**, an AXI4 master port from the PS (the Cortex-A53 cores) into the PL. `PSU__MAXIGP0__DATA_WIDTH = 32` sets its data bus to 32 bits, the width of the GPIO registers. Its clock input `maxihpm0_fpd_aclk` is driven by `pl_clk0`. |
+| `ps8_0_axi_periph` | AXI Interconnect v2.1 (`NUM_MI = 1`) | Connects one AXI master to one slave. The PS port speaks full AXI4 (bursts, IDs, 16-bit USER signals). AXI GPIO only speaks AXI4-Lite (single 32-bit transfers). The interconnect inserts a protocol converter (`s00_couplers/auto_pc`) between them. It also decodes the address. |
+| `rst_ps8_0_100M` | Processor System Reset v5.0 | Takes the PS reset output `pl_resetn0`, synchronizes it to `pl_clk0`, and produces the resets in the order the AXI blocks expect: `interconnect_aresetn` for the interconnect core and `peripheral_aresetn` for the interconnect ports and AXI GPIO. All are active-low. |
+| `axi_gpio_0` | AXI GPIO v2.0 | An AXI4-Lite slave with two 32-bit-wide general-purpose I/O channels. Settings: `C_IS_DUAL = 1`. Channel 1: `C_ALL_OUTPUTS = 1`, `C_GPIO_WIDTH = 7`, `C_DOUT_DEFAULT = 0`. Channel 2: `C_ALL_INPUTS_2 = 1`, `C_GPIO2_WIDTH = 5`. No interrupt. |
+| `gpio_requested_taps`, `gpio_load_request`, `gpio_reset` | Slice v1.0 | Each selects some bits of the 7-bit `gpio_io_o` bus: `[4:0]`, `[5]` and `[6]`. Pure wiring, no logic. |
+
+#### AXI interface in short
+
+AXI4-Lite has five independent channels, each with a `VALID`/`READY` handshake: a transfer happens on a clock edge where both are high.
+
+| Channel | Direction | Carries |
+|---|---|---|
+| Write address (AW) | master → slave | `AWADDR` |
+| Write data (W) | master → slave | `WDATA[31:0]`, `WSTRB[3:0]` (byte enables) |
+| Write response (B) | slave → master | `BRESP` (`00` = OKAY) |
+| Read address (AR) | master → slave | `ARADDR` |
+| Read data (R) | slave → master | `RDATA[31:0]`, `RRESP` |
+
+A CPU store to `0xA000_0000` becomes one AW + W transfer and one B response. A load becomes one AR transfer and one R response. Software sees ordinary memory reads and writes; the AXI handshakes are done by hardware.
+
+#### Address map
+
+| Master address space | Slave | Base | Range | High |
+|---|---|---|---|---|
+| `ps/Data` | `axi_gpio_0/S_AXI/Reg` | `0xA000_0000` | 64 KB | `0xA000_FFFF` |
+
+`0xA000_0000` is the start of the M_AXI_HPM0_FPD address window on Zynq UltraScale+ (the Vivado PS model also routes `0xA…` addresses to HPM0_FPD). See it in Vivado under **Window → Address Editor**.
+
+#### GPIO register layout
+
+| Address | Register | Access | Bits |
+|---|---|---|---|
+| `0xA000_0000` | `GPIO_DATA` (channel 1) | read/write | `[4:0]` requested_taps, `[5]` load_request, `[6]` reset, `[31:7]` unused (0) |
+| `0xA000_0004` | `GPIO_TRI` (channel 1) | — | Direction. Fixed to output by `C_ALL_OUTPUTS = 1` |
+| `0xA000_0008` | `GPIO2_DATA` (channel 2) | read | `[4:0]` applied_taps, `[31:5]` = 0 |
+| `0xA000_000C` | `GPIO2_TRI` (channel 2) | — | Fixed to input by `C_ALL_INPUTS_2 = 1` |
+| `0xA000_011C`, `_0120`, `_0128` | interrupt registers | — | unused (no interrupt) |
+
+```text
+GPIO_DATA  0xA000_0000          GPIO2_DATA 0xA000_0008
+ bit  6      5            4..0   bit  4..0
+     reset  load_request  taps        applied_taps
+```
+
+#### Clock and reset
+
+- **One clock domain.** `pl_clk0` (100 MHz) drives `maxihpm0_fpd_aclk`, all interconnect clocks, `axi_gpio_0/s_axi_aclk` and `output_path/clk100`. The GPIO output register changes on the same clock edges the load controller uses, so the 6A requirement "all inputs synchronous to clk" holds without synchronizers. The build shows that AXI GPIO still passes its channel 2 inputs through its own synchronizer registers, so a read of `GPIO2_DATA` lags `CNTVALUEOUT` by a few cycles. That does not matter for polling.
+- **AXI reset.** `pl_resetn0` → `rst_ps8_0_100M` → `interconnect_aresetn` and `peripheral_aresetn`.
+- **Datapath reset.** `output_path/pl_resetn` stays on `pl_resetn0`, as in Stage 5.
+- **Power-up value.** During reset, AXI GPIO drives `C_DOUT_DEFAULT = 0` on channel 1: `reset` = 0, `load_request` = 0, `requested_taps` = 0. Nothing is loaded until software writes. The delayed channel starts at 20 taps (`DELAY_VALUE`).
+- **GPIO reset bit.** Resets only the load controller. It stops an update in progress and leaves the delay line and the pulses alone. The load controller is also held in reset while the PL reset is active.
+
+#### The software update sequence
+
+1. Write `taps` to `GPIO_DATA` (load_request = 0).
+2. Write `taps | (1 << 5)` (load_request 0 → 1: one update starts).
+3. Read `GPIO2_DATA` until it equals `taps`.
+4. Write `taps` again (load_request back to 0).
+
+All safety rules stay in the 6A hardware (steps of at most 8 taps, the LOAD timing, the quiet window, one update per 0 → 1). Software cannot bypass them, because it has no direct access to `LOAD` or `CNTVALUEIN`.
+
+#### Expected warnings
+
+- `[BD 41-237] Bus Interface property ARUSER_WIDTH/AWUSER_WIDTH does not match`: the PS port has 16-bit USER signals and the protocol converter has none. AXI GPIO does not use USER signals.
+- `[BD 41-1306] The connection to interface pin ... gpio_io_o / gpio2_io_i is being overridden`: the GPIO pins are connected individually (to the Slices and `applied_taps`) instead of as a board interface. Intended.
+- `[Coretcl 2-1280] The upgrade of 'system_output_path_0' has identified issues`: printed when `update_module_reference` adds the new ports. Intended.
 
 ## Vivado project
 
@@ -359,11 +450,11 @@ Everything is in `simplePG.xpr`:
 
 | Fileset | Contents |
 |---|---|
-| Design sources | `system.bd` (Zynq PS: 100 MHz `pl_clk0`, DDR disabled, + `simple_pg_output`), top `system_wrapper`. Also `rtl/` and the ADI source. |
+| Design sources | `system.bd`: Zynq PS (100 MHz `pl_clk0`, DDR disabled, `M_AXI_HPM0_FPD` 32-bit), AXI Interconnect, Processor System Reset, AXI GPIO, three Slices, and `simple_pg_output`. Top `system_wrapper`. Also `rtl/` and the ADI source. |
 | Constraints | `constraints/ultra96v2_pins.xdc`: `ref_out` on N5 (J4 pin 8), `delayed_out` on M2 (J4 pin 14), both LVCMOS12. |
-| Simulation | `sim/tb_simple_pg_output.sv` (top, Stage 5) and `sim/tb_simple_pg_pwm.sv` (Stage 1). |
+| Simulation | `sim/tb_simple_pg_output.sv` (top, Stages 5 and 6B, RTL), `sim/tb_system_axi.sv` (Stage 6B, whole block design with AXI), `sim/tb_simple_pg_load_ctrl.sv` (Stage 6A), `sim/tb_simple_pg_pwm.sv` (Stage 1). Run time 60 µs. |
 
-The block design was created by `scripts/setup_project.tcl`. Run it again when the ports of `simple_pg_output` change (as in Stage 5) or if the block design is lost. Close the project in the GUI before running it:
+The block design was created by `scripts/setup_project.tcl`. Run it again when the ports of `simple_pg_output` change (Stages 5 and 6B) or if the block design is lost. It is safe to run more than once. Close the project in the GUI before running it:
 
 ```powershell
 cd simplePG
@@ -373,6 +464,55 @@ cd simplePG
 ### What to commit
 
 Commit `simplePG.xpr`, `simplePG.srcs/` (`.bd`, `.bda`, `.xci`, `system_wrapper.v`), `rtl/`, `sim/`, `constraints/`, `scripts/`, `third_party/`. Vivado regenerates `simplePG.gen/`, `.runs/`, `.cache/`, `.sim/`, `.hw/` and `.ip_user_files/`, and these are ignored by the repository `.gitignore`. After a fresh clone, Vivado regenerates the block design outputs the first time you run synthesis.
+
+## Stage 6B: reproduce
+
+### Update the project
+
+Close the project in the GUI and run `scripts/setup_project.tcl` once (see "Vivado project"). It enables `M_AXI_HPM0_FPD`, adds the AXI blocks and Slices, connects them, sets the address, adds `tb_system_axi.sv`, and regenerates `system_wrapper.v`. Then open `simplePG.xpr` and look at the block design and **Address Editor**.
+
+### Simulation
+
+Two testbenches:
+
+1. **`tb_simple_pg_output`** (default top, RTL only, fast). It models AXI GPIO as a 7-bit register and checks the Stage 5 behavior plus the software sequence: 20 → 5 → 31 → 0 → 12 → 12 taps, the relative delay after each update, and the GPIO reset bit stopping an update (12 → 31 interrupted at 20). Expected: `PASS: all Stage 5 and 6B checks`.
+2. **`tb_system_axi`** (whole block design). Right-click it in **Simulation Sources** → **Set as Top**, then **Run Behavioral Simulation** and **Run All**. The PS is replaced by Vivado's Zynq UltraScale+ VIP, which issues real AXI writes and reads on `M_AXI_HPM0_FPD`. It checks:
+   - after reset, `GPIO2_DATA` reads 20 and the relative delay is 80 ps,
+   - `set_taps(31)`, `set_taps(0)`, `set_taps(17)` through AXI: 9 loads in total, each while the pulses are low and at most 8 taps; relative delay 124 / 0 / 68 ps afterwards,
+   - writing a new value while `load_request` stays high does nothing,
+   - the GPIO reset bit keeps `applied_taps` and the pulses.
+
+   Expected: `PASS: all Stage 6B AXI checks`. The test ends at about 14.5 µs, and a timeout guard calls `$finish` again at 40 µs. Don't click **Run All** a second time after that: the PS model's clocks never stop, so the simulator runs forever. If it happens, press **Break**. Interesting signals: `dut/system_i/axi_gpio_0/s_axi_*`, `.../gpio_io_o`, `.../gpio2_io_i`, `dut/system_i/output_path/inst/load_ctrl/*`, `ref_out`, `delayed_out`.
+
+### Bitstream
+
+**Generate Bitstream**. Results as before: `simplePG.runs/impl_1/system_wrapper.bit` and `simplePG.gen/sources_1/bd/system/ip/system_ps_0/psu_init.tcl`. Timing should be met; both channels stay at `BITSLICE_RX_TX_X0Y67` (N5, 0 taps) and `X0Y69` (M2, `DELAY_VALUE` 20).
+
+### Hardware check without software (when the board is available)
+
+Not tested yet. This uses XSCT (installed with Vitis/SDK 2020.2) over the Ultra96 JTAG adapter to access the GPIO registers directly. The PS must be initialized first, because `pl_clk0` and `pl_resetn0` come from the PS. Check that the boot mode switch is set to JTAG (Ultra96-V2 Hardware User Guide, boot mode section).
+
+```tcl
+connect
+targets -set -nocase -filter {name =~ "*PSU*"}
+rst -system
+after 1000
+fpga -file simplePG.runs/impl_1/system_wrapper.bit
+source simplePG.gen/sources_1/bd/system/ip/system_ps_0/psu_init.tcl
+psu_init
+after 1000
+psu_ps_pl_isolation_removal
+psu_ps_pl_reset_config
+targets -set -nocase -filter {name =~ "*Cortex-A53 #0*"}
+rst -processor
+mrd 0xA0000008              ;# applied_taps, expect 0x14 (20)
+mwr 0xA0000000 0x1F         ;# requested_taps = 31, load_request = 0
+mwr 0xA0000000 0x3F         ;# load_request 0 -> 1
+mrd 0xA0000008              ;# expect 0x1F
+mwr 0xA0000000 0x1F         ;# load_request back to 0
+```
+
+Watch CH1 (J4-8) and CH2 (J4-14) while doing this: the CH1 → CH2 delay should change when `applied_taps` changes.
 
 ## Stage 6A: reproduce
 
