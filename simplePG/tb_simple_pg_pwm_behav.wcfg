@@ -3,73 +3,147 @@
    <wave_state>
    </wave_state>
    <db_ref_list>
-      <db_ref path="tb_simple_pg_load_ctrl_behav.wdb" id="1">
+      <db_ref path="tb_system_axi_behav.wdb" id="1">
          <top_modules>
+            <top_module name="axi_vip_pkg" />
             <top_module name="glbl" />
-            <top_module name="tb_simple_pg_load_ctrl" />
+            <top_module name="ipif_pkg" />
+            <top_module name="std" />
+            <top_module name="tb_system_axi" />
+            <top_module name="xil_common_vip_pkg" />
          </top_modules>
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="4179200fs"></ZoomStartTime>
-      <ZoomEndTime time="4679201fs"></ZoomEndTime>
-      <Cursor1Time time="1125000fs"></Cursor1Time>
+      <ZoomStartTime time="4243982fs"></ZoomStartTime>
+      <ZoomEndTime time="4247278fs"></ZoomEndTime>
+      <Cursor1Time time="4245100fs"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
-      <NameColumnWidth column_width="221"></NameColumnWidth>
-      <ValueColumnWidth column_width="244"></ValueColumnWidth>
+      <NameColumnWidth column_width="485"></NameColumnWidth>
+      <ValueColumnWidth column_width="234"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="13" />
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/pwm/clk" type="logic">
-      <obj_property name="ElementShortName">clk</obj_property>
-      <obj_property name="ObjectShortName">clk</obj_property>
+   <WVObjectSize size="7" />
+   <wvobject fp_name="/tb_system_axi/dut/system_i/ps/pl_clk0" type="logic">
+      <obj_property name="ElementShortName">pl_clk0</obj_property>
+      <obj_property name="ObjectShortName">pl_clk0</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/reset" type="logic">
-      <obj_property name="ElementShortName">reset</obj_property>
-      <obj_property name="ObjectShortName">reset</obj_property>
+   <wvobject fp_name="/tb_system_axi/dut/system_i/ps/M_AXI_HPM0_FPD" type="protoinst">
+      <obj_property name="children_use_element_short_name">true</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ENUM_TRANSACTION</obj_property>
+      <obj_property name="EnumTransactionColorTable">0=blank 1=#D399FF 2=pink</obj_property>
+      <obj_property name="EnumTransactionValueTable">0=blank;1=Read;2=Write;3=Read/Write</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+      <obj_property name="CustomSignalColor">turquoise</obj_property>
+      <obj_property name="Render_Data">/tb_system_axi/dut/system_i/ps/M_AXI_HPM0_FPD.readWriteSummary</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+      <obj_property name="CellHeight">36</obj_property>
+      <obj_property name="ElementShortName">M_AXI_HPM0_FPD</obj_property>
+      <obj_property name="ObjectShortName">M_AXI_HPM0_FPD</obj_property>
+      <obj_property name="isExpanded"></obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/dut/state" type="array">
-      <obj_property name="ElementShortName">state[1:0]</obj_property>
-      <obj_property name="ObjectShortName">state[1:0]</obj_property>
+   <wvobject fp_name="/tb_system_axi/dut/system_i/ps8_0_axi_periph/M00_AXI" type="protoinst">
+      <obj_property name="children_use_element_short_name">true</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ENUM_TRANSACTION</obj_property>
+      <obj_property name="EnumTransactionColorTable">0=blank 1=#D399FF 2=pink</obj_property>
+      <obj_property name="EnumTransactionValueTable">0=blank;1=Read;2=Write;3=Read/Write</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+      <obj_property name="CustomSignalColor">turquoise</obj_property>
+      <obj_property name="Render_Data">/tb_system_axi/dut/system_i/ps8_0_axi_periph/M00_AXI.readWriteSummary</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+      <obj_property name="CellHeight">36</obj_property>
+      <obj_property name="ElementShortName">M00_AXI</obj_property>
+      <obj_property name="ObjectShortName">M00_AXI</obj_property>
+      <obj_property name="isExpanded"></obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/dut/window_cnt" type="array">
-      <obj_property name="ElementShortName">window_cnt[7:0]</obj_property>
-      <obj_property name="ObjectShortName">window_cnt[7:0]</obj_property>
+   <wvobject fp_name="/tb_system_axi/dut/system_i/axi_gpio_0/gpio_io_o" type="array">
+      <obj_property name="ElementShortName">gpio_io_o[6:0]</obj_property>
+      <obj_property name="ObjectShortName">gpio_io_o[6:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/dut/window_open" type="logic">
-      <obj_property name="ElementShortName">window_open</obj_property>
-      <obj_property name="ObjectShortName">window_open</obj_property>
+   <wvobject fp_name="/tb_system_axi/dut/system_i/axi_gpio_0/gpio2_io_i" type="array">
+      <obj_property name="ElementShortName">gpio2_io_i[4:0]</obj_property>
+      <obj_property name="ObjectShortName">gpio2_io_i[4:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/pulse" type="logic">
-      <obj_property name="ElementShortName">pulse</obj_property>
-      <obj_property name="ObjectShortName">pulse</obj_property>
+   <wvobject fp_name="group465" type="group">
+      <obj_property name="label">delayed_channel</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/clk" type="logic">
+         <obj_property name="ElementShortName">clk</obj_property>
+         <obj_property name="ObjectShortName">clk</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/rst" type="logic">
+         <obj_property name="ElementShortName">rst</obj_property>
+         <obj_property name="ObjectShortName">rst</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/pulse" type="logic">
+         <obj_property name="ElementShortName">pulse</obj_property>
+         <obj_property name="ObjectShortName">pulse</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/load" type="logic">
+         <obj_property name="ElementShortName">load</obj_property>
+         <obj_property name="ObjectShortName">load</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/cntvaluein" type="array">
+         <obj_property name="ElementShortName">cntvaluein[8:0]</obj_property>
+         <obj_property name="ObjectShortName">cntvaluein[8:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/pin" type="logic">
+         <obj_property name="ElementShortName">pin</obj_property>
+         <obj_property name="ObjectShortName">pin</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/applied_taps" type="array">
+         <obj_property name="ElementShortName">applied_taps[8:0]</obj_property>
+         <obj_property name="ObjectShortName">applied_taps[8:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/pulse_ddr" type="logic">
+         <obj_property name="ElementShortName">pulse_ddr</obj_property>
+         <obj_property name="ObjectShortName">pulse_ddr</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/pulse_delayed" type="logic">
+         <obj_property name="ElementShortName">pulse_delayed</obj_property>
+         <obj_property name="ObjectShortName">pulse_delayed</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/inst/delayed_channel/TAPS" type="array">
+         <obj_property name="ElementShortName">TAPS[8:0]</obj_property>
+         <obj_property name="ObjectShortName">TAPS[8:0]</obj_property>
+      </wvobject>
    </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/requested_taps" type="array">
-      <obj_property name="ElementShortName">requested_taps[4:0]</obj_property>
-      <obj_property name="ObjectShortName">requested_taps[4:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/load_request" type="logic">
-      <obj_property name="ElementShortName">load_request</obj_property>
-      <obj_property name="ObjectShortName">load_request</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/applied_taps" type="array">
-      <obj_property name="ElementShortName">applied_taps[4:0]</obj_property>
-      <obj_property name="ObjectShortName">applied_taps[4:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/delayed_cntvalueout" type="array">
-      <obj_property name="ElementShortName">delayed_cntvalueout[8:0]</obj_property>
-      <obj_property name="ObjectShortName">delayed_cntvalueout[8:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/load" type="logic">
-      <obj_property name="ElementShortName">load</obj_property>
-      <obj_property name="ObjectShortName">load</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/cntvaluein" type="array">
-      <obj_property name="ElementShortName">cntvaluein[8:0]</obj_property>
-      <obj_property name="ObjectShortName">cntvaluein[8:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_simple_pg_load_ctrl/dut/cntvalueout" type="array">
-      <obj_property name="ElementShortName">cntvalueout[8:0]</obj_property>
-      <obj_property name="ObjectShortName">cntvalueout[8:0]</obj_property>
+   <wvobject fp_name="group398" type="group">
+      <obj_property name="label">simple_pg_output</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/clk100" type="logic">
+         <obj_property name="ElementShortName">clk100</obj_property>
+         <obj_property name="ObjectShortName">clk100</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/pl_resetn" type="logic">
+         <obj_property name="ElementShortName">pl_resetn</obj_property>
+         <obj_property name="ObjectShortName">pl_resetn</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/ref_out" type="logic">
+         <obj_property name="ElementShortName">ref_out</obj_property>
+         <obj_property name="ObjectShortName">ref_out</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/delayed_out" type="logic">
+         <obj_property name="ElementShortName">delayed_out</obj_property>
+         <obj_property name="ObjectShortName">delayed_out</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/requested_taps" type="array">
+         <obj_property name="ElementShortName">requested_taps[4:0]</obj_property>
+         <obj_property name="ObjectShortName">requested_taps[4:0]</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/load_request" type="logic">
+         <obj_property name="ElementShortName">load_request</obj_property>
+         <obj_property name="ObjectShortName">load_request</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/reset" type="logic">
+         <obj_property name="ElementShortName">reset</obj_property>
+         <obj_property name="ObjectShortName">reset</obj_property>
+      </wvobject>
+      <wvobject fp_name="/tb_system_axi/dut/system_i/output_path/applied_taps" type="array">
+         <obj_property name="ElementShortName">applied_taps[4:0]</obj_property>
+         <obj_property name="ObjectShortName">applied_taps[4:0]</obj_property>
+      </wvobject>
    </wvobject>
 </wave_config>

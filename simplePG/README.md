@@ -444,6 +444,73 @@ All safety rules stay in the 6A hardware (steps of at most 8 taps, the LOAD timi
 - `[BD 41-1306] The connection to interface pin ... gpio_io_o / gpio2_io_i is being overridden`: the GPIO pins are connected individually (to the Slices and `applied_taps`) instead of as a board interface. Intended.
 - `[Coretcl 2-1280] The upgrade of 'system_output_path_0' has identified issues`: printed when `update_module_reference` adds the new ports. Intended.
 
+### Stage 6C: software control (bare metal)
+
+#### Purpose
+
+A minimal C program on Cortex-A53 #0 sets and reads the delayed channel's tap count through the AXI GPIO registers from Stage 6B. It runs without an operating system, from on-chip memory (OCM), so DDR can stay disabled.
+
+| File | Content |
+|---|---|
+| `sw/src/simple_pg_taps.h`, `.c` | `spg_set_taps(n)`, `spg_get_taps()`, `spg_reset_ctrl()`: the register access |
+| `sw/src/main.c` | Console on UART1: `g` (get), `s <n>` (set), `r` (reset the load controller) |
+| `scripts/export_xsa.tcl` | Vivado: write `sw/system_wrapper.xsa` (hardware description + bitstream) |
+| `scripts/create_sw.tcl` | XSCT: create the Vitis platform and application from the `.xsa`, build the `.elf` |
+| `scripts/run_sw.tcl` | XSCT: program the board over JTAG and start the `.elf` |
+
+`sw/workspace/` and `sw/*.xsa` are generated and ignored by git.
+
+#### How the PS reaches the registers (memory-mapped I/O)
+
+The AXI GPIO registers have physical addresses, like memory. A load or store instruction to one of these addresses becomes an AXI transaction:
+
+```text
+C: Xil_Out32(0xA0000000, 0x3F)
+ → A53 store instruction (str w1, [x0], x0 = 0xA000_0000)
+ → MMU: 0x8000_0000–0xBFFF_FFFF is marked "Device" (not cached, not reordered)
+ → PS interconnect: 0xA000_0000 lies in the M_AXI_HPM0_FPD window
+ → AXI write on M_AXI_HPM0_FPD → AXI Interconnect → AXI GPIO GPIO_DATA
+```
+
+- `Xil_Out32` / `Xil_In32` (BSP, `xil_io.h`) are 32-bit `volatile` accesses. `volatile` stops the compiler from removing or merging the accesses, so each call is exactly one AXI write or read. The disassembly of `spg_set_taps` shows three stores and one load per poll to `0xA000_0000` / `0xA000_0008`.
+- The BSP's MMU table (`translation_table.S`) marks the 1 GB "lower PL" region as **Device** memory. Device accesses bypass the cache and stay in program order. A cached access could hold a write in the cache or return a stale read.
+- The base address comes from `xparameters.h` (`XPAR_AXI_GPIO_0_BASEADDR = 0xA0000000`), which Vitis generates from the `.xsa`. If the Address Editor changes, the program follows after rebuilding the platform.
+- A store completes only after the AXI write response (B channel). So when `Xil_Out32` returns, `GPIO_DATA` has been written (see the 6B AXI notes).
+
+#### The software sequence = the 6B testbench sequence
+
+`spg_set_taps(n)`:
+
+1. `GPIO_DATA ← n` (load_request = 0)
+2. `GPIO_DATA ← n | 1 << 5` (load_request 0 → 1: one update)
+3. read `GPIO2_DATA` until `[4:0] == n` (limit 100 000 reads, otherwise return −2)
+4. `GPIO_DATA ← n` (load_request back to 0)
+
+This is the same sequence as `set_taps` in `sim/tb_system_axi.sv`, which runs it through the real AXI GPIO and load controller in simulation and checks every resulting `LOAD`. Software cannot break the 6A rules, because it has no access to `LOAD` or `CNTVALUEIN`. It can only request a target value. A second update needs another 0 → 1 of bit 5, which step 4 prepares.
+
+First hardware run (2026-12-11): `run_sw.tcl` configured the PL, initialized the PS and started the program on Cortex-A53 #0. A JTAG read of `GPIO2_DATA` (`0xA000_0008`) returned 20 (`DELAY_VALUE`), through the real PS → HPM0_FPD → AXI Interconnect → AXI GPIO path. Console commands (`s <n>`) and the scope measurement have not been recorded yet.
+
+#### Bare-metal requirements
+
+- **Vitis 2020.2** (same version as Vivado): compiler (`aarch64-none-elf-gcc`), standalone BSP, XSCT.
+- **Hardware export** (`.xsa`) with the bitstream, from the same build that goes on the board.
+- **Memory:** DDR is disabled, so `create_sw.tcl` changes the linker script to put everything in OCM (`0xFFFC_0000`, 256 KB), with 8 KB stack and 8 KB heap. The ELF is about 150 KB. The BSP prints two warnings that there is no DDR. That is expected.
+- **Console:** UART1 (MIO 0–1, 115200 baud) is the Ultra96-V2 debug UART. The BSP is configured with `stdin`/`stdout = psu_uart_1`.
+- **Start-up:** over JTAG, XSCT must configure the PL (`fpga`), initialize the PS (`psu_init`: clocks including `pl_clk0`, MIO, UART), remove the PS–PL isolation, and release `pl_resetn0` (`psu_ps_pl_reset_config`), then load and run the ELF. `scripts/run_sw.tcl` does these steps. Booting from SD card would need a First Stage Boot Loader (FSBL) and a boot image instead; not done here.
+- **No driver, no device tree.** In bare metal the program owns the hardware and accesses the physical address directly.
+
+#### Linux requirements (for later automation, not implemented)
+
+To control the taps from Python on Linux:
+
+- **DDR must be enabled** in the PS (`PSU__DDRC__ENABLE = 1`) and the Stage 2 board-preset DDR warning resolved. Linux runs from DDR.
+- **A Linux image** for this hardware: PetaLinux 2020.2 built from the `.xsa` (Linux host or WSL), or a PYNQ / Avnet image that loads this bitstream.
+- **Register access**, one of:
+  - `/dev/mem` + `mmap` of `0xA000_0000` (64 KB) as root. No driver or device tree needed, but no protection. In Python: `mmap.mmap(fd, 0x10000, offset=0xA0000000)` and 32-bit `struct` reads/writes.
+  - **UIO** (`generic-uio`): a device-tree node for `axi_gpio_0` with `compatible = "generic-uio"`, then `mmap` of `/dev/uioN` without root-wide memory access.
+  - The Linux GPIO driver (`gpio-xilinx`) would treat the bits as individual GPIO lines. It works, but it hides the register layout and makes the two-write sequence slower. Not recommended here.
+- The program logic is the same four steps.
+
 ## Vivado project
 
 Everything is in `simplePG.xpr`:
@@ -463,7 +530,40 @@ cd simplePG
 
 ### What to commit
 
-Commit `simplePG.xpr`, `simplePG.srcs/` (`.bd`, `.bda`, `.xci`, `system_wrapper.v`), `rtl/`, `sim/`, `constraints/`, `scripts/`, `third_party/`. Vivado regenerates `simplePG.gen/`, `.runs/`, `.cache/`, `.sim/`, `.hw/` and `.ip_user_files/`, and these are ignored by the repository `.gitignore`. After a fresh clone, Vivado regenerates the block design outputs the first time you run synthesis.
+Commit `simplePG.xpr`, `simplePG.srcs/`, `sw/src/` (`.bd`, `.bda`, `.xci`, `system_wrapper.v`), `rtl/`, `sim/`, `constraints/`, `scripts/`, `third_party/`. Vivado regenerates `simplePG.gen/`, `.runs/`, `.cache/`, `.sim/`, `.hw/` and `.ip_user_files/`, and these are ignored by the repository `.gitignore`. After a fresh clone, Vivado regenerates the block design outputs the first time you run synthesis.
+
+## Stage 6C: reproduce
+
+### Build the software
+
+1. In Vivado, run **Generate Bitstream** (Stage 6B design).
+2. In the Vivado Tcl Console, with the project open:
+   ```tcl
+   source C:/Users/chen2/OneDrive/Desktop/EPFL/MA3/BlackHole/simplePG/scripts/export_xsa.tcl
+   ```
+   This writes `sw/system_wrapper.xsa`.
+3. In PowerShell, in the `simplePG` folder:
+   ```powershell
+   & "C:\Xilinx\Vitis\2020.2\bin\xsct.bat" scripts/create_sw.tcl
+   ```
+   Expected: `ELF: .../sw/workspace/simple_pg_taps/Debug/simple_pg_taps.elf`. Messages "Error in deleting the directory ... xzdma.h" can appear (Windows file lock during BSP regeneration); they were harmless in my builds. The two "There's no DDR" warnings are expected.
+4. Optional: open `sw/workspace` in the Vitis GUI (**File → Switch Workspace**) to edit and rebuild.
+
+### Run on the board
+
+1. Put the board in JTAG boot mode (boot mode switch, or the XSCT override `mwr -force 0xFF5E0200 0x0100` followed by `rst -system`). Check with `mrd -force 0xFF5E0200`: bits [3:0] must be 0. In SD mode the Avnet Linux boots instead. Connect the Avnet USB-to-JTAG/UART pod. Open one serial terminal on the pod's UART (COM12 on this PC; channel B of the FTDI device) at 115200 8N1, flow control None.
+2. ```powershell
+   & "C:\Xilinx\Vitis\2020.2\bin\xsct.bat" scripts/run_sw.tcl
+   ```
+3. In the terminal:
+   ```text
+   applied_taps = 20
+   > s 31
+   ok, applied_taps = 31
+   > g
+   applied_taps = 31
+   ```
+   Watch CH1 (J4-8) and CH2 (J4-14): the CH1 → CH2 delay changes when the tap count changes.
 
 ## Stage 6B: reproduce
 
